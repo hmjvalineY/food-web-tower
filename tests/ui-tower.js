@@ -42,8 +42,8 @@ const frame = pg => pg.evaluate(() => new Promise(r => requestAnimationFrame(() 
       // 從首頁按「開始」
       await pg.click('#btnStart'); await frame(pg);
       assert.ok(await pg.$eval('#home', e => e.classList.contains('hidden')), '按開始後應離開首頁');
-      // 改用固定先手，方便檢查
-      await pg.evaluate(() => __app.localStart(['小明', '小華'], { first: 0 })); await frame(pg);
+      // 改用固定先手，方便檢查；這個測試只看畫面結果，關掉動畫（動畫在 ui-anim.js 測）
+      await pg.evaluate(() => { __app.S.fx = false; __app.localStart(['小明', '小華'], { first: 0 }); }); await frame(pg);
       await checkLayout(pg, name);
       assert.strictEqual((await countLinks(pg)).all, 23, name + '：食性連線應有 23 條');
       const status = await pg.$eval('#tbStatus', e => e.textContent);

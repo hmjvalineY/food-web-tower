@@ -67,12 +67,13 @@ const Render = (() => {
       html.push('</div>');
     }
     $('rows').innerHTML = html.join('');
-    requestAnimationFrame(links);
+    links();   // 同步畫（取位置時瀏覽器會先排版），之後的尺寸變化由 ResizeObserver 處理
   }
 
   // 食性連線：箭頭從食物（下方）指向吃牠的物種（上方）
   function links() {
     const s = S.state; if (!s) return;
+    if (window.Fx && Fx.isRunning()) return;   // 動畫中不重畫，保留淡出中的連線
     const web = Game.webOf(s), alive = new Set(s.alive), sel = S.selected;
     const tw = $('tower'), svg = $('links');
     const box = tw.getBoundingClientRect();
@@ -107,7 +108,7 @@ const Render = (() => {
         if (sel === c) { cls += ' eat'; mk = 'ah-eat'; }
         else if (sel === f) { cls += ' eaten'; mk = 'ah-eaten'; }
         else if (sel) cls += ' dim';
-        paths.push({ hi: sel === c || sel === f, d: `<path class="${cls}" d="M${x1.toFixed(1)},${y1.toFixed(1)} C${x1.toFixed(1)},${(y1 - dy).toFixed(1)} ${x2.toFixed(1)},${(y2 + dy).toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" marker-end="url(#${mk})"/>` });
+        paths.push({ hi: sel === c || sel === f, d: `<path class="${cls}" data-f="${f}" data-c="${c}" d="M${x1.toFixed(1)},${y1.toFixed(1)} C${x1.toFixed(1)},${(y1 - dy).toFixed(1)} ${x2.toFixed(1)},${(y2 + dy).toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" marker-end="url(#${mk})"/>` });
       }
     }
     paths.sort((a, b) => a.hi - b.hi);   // 亮起來的線畫在最上面

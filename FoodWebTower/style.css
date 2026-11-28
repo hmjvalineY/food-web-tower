@@ -76,7 +76,7 @@ button { font: inherit; color: inherit; }
 .banner.draw { background: #e6eef7; color: #24456e; }
 
 /* 塔 */
-.tower-wrap { background: linear-gradient(#f3f8f6, #dfece7); border-radius: 20px; padding: 14px 10px 10px; box-shadow: inset 0 0 0 2px #d2e2dd; }
+.tower-wrap { background: linear-gradient(#f3f8f6, #dfece7); border-radius: 20px; padding: 14px 10px 10px; box-shadow: inset 0 0 0 2px #d2e2dd; overflow: hidden; }
 .tower { position: relative; }
 .links { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .rows { position: relative; display: flex; flex-direction: column; gap: 44px; }
@@ -167,6 +167,36 @@ button { font: inherit; color: inherit; }
   .tb-status { text-align: left; flex-basis: 100%; order: 3; }
   .detail { padding: 12px 14px; }
 }
+/* ───── 連鎖動畫（fx.js） ───── */
+.lk { transition: opacity .5s; }
+.lk.fading { opacity: 0 !important; }
+.tower.animating .sp { cursor: default; }
+.sp.pulled { animation: pull .7s ease-in forwards; }
+@keyframes pull {
+  30% { transform: translateY(-8px) rotate(-3deg); }
+  100% { transform: translateX(90px) rotate(10deg); opacity: 0; }
+}
+.sp.dying { animation: shake .45s ease-in-out 2; background: #f6c9bf !important; border-color: var(--danger) !important; }
+@keyframes shake { 25% { transform: translateX(-5px) rotate(-2deg); } 75% { transform: translateX(5px) rotate(2deg); } }
+.sp.dead { transition: all .4s; filter: grayscale(1); opacity: .35; transform: translateY(6px) scale(.94); box-shadow: none; }
+.bubble {
+  position: absolute; left: 50%; top: -14px; transform: translateX(-50%); z-index: 3; white-space: nowrap;
+  background: var(--danger); color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 10px;
+  animation: pop .3s ease-out;
+}
+.bubble.hot { background: #e8742a; top: auto; bottom: -12px; }
+@keyframes pop { from { transform: translateX(-50%) scale(.4); opacity: 0; } }
+.tower.collapsing .sp { animation: fall 1.3s cubic-bezier(.5, 0, .9, .4) var(--d, 0ms) forwards; }
+@keyframes fall {
+  15% { transform: translateY(-6px) rotate(calc(var(--r) * -.2)); }
+  100% { transform: translate(var(--x), 260px) rotate(var(--r)); opacity: 0; }
+}
+.tower.collapsing .links { transition: opacity .4s; opacity: 0; }
+.narr { font-size: 16px; }
+.narr .wave { margin-top: 6px; padding-left: 10px; border-left: 4px solid var(--danger); font-size: 15px; animation: pop2 .3s ease-out; }
+.narr .fall { margin-top: 8px; font-size: 18px; color: var(--danger); }
+@keyframes pop2 { from { opacity: 0; transform: translateY(6px); } }
+
 @media (prefers-reduced-motion: reduce) {
   .sp, .sp.booming { transition: none; animation: none; }
 }

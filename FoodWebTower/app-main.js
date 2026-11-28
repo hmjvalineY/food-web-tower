@@ -12,7 +12,8 @@
   $('detail').addEventListener('click', e => {
     const c = e.target.closest('.chip[data-id]'); if (c) { select(c.dataset.id); return; }
     const a = e.target.closest('[data-act]'); if (!a) return;
-    if (a.dataset.act === 'remove') pressRemove(a.dataset.id);
+    if (a.dataset.act === 'skip') Fx.skip();
+    else if (a.dataset.act === 'remove') pressRemove(a.dataset.id);
     else if (a.dataset.act === 'cancel') { S.confirm = null; Render.detail(); }
   });
   $('banner').addEventListener('click', e => {
