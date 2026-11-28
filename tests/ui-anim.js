@@ -34,7 +34,7 @@ const waitDone = pg => pg.waitForFunction(() => !__app.S.busy, { timeout: 15000 
     await waitDone(pg);
     assert.deepStrictEqual(await animLog(pg), ['pull:kingfisher', 'done']);
     assert.ok((await pg.$eval('#tbStatus', e => e.textContent)).includes('輪到 小華'));
-    assert.strictEqual(await pg.$$eval('#links path.lk', l => l.length), 20, '動畫後重畫連線');
+    assert.strictEqual(await pg.$$eval('#links path.lk', l => l.length), 21, '動畫後重畫連線');
 
     // 2. 塔倒的一步：三波、吳郭魚等爆量、最後垮下
     await removeVia(pg, 'egret');

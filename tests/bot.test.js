@@ -14,12 +14,13 @@ const R = species => ({ type: 'remove', species });
 const newGame = (extra) => G.createGame(['甲', '乙'], Object.assign({ data: POND, first: 0 }, extra));
 
 test('簡單：有安全的物種時，絕不抽會倒的', () => {
-  // 抽掉翠鳥後，小白鷺與浮游藻會倒，其他都安全
+  // 抽掉翠鳥後，小白鷺、浮游藻、吳郭魚會倒，其他都安全
   const s = G.applyAction(newGame(), 0, R('kingfisher'));
+  assert.deepStrictEqual(Bot.analyze(s).filter(x => x.collapsed).map(x => x.id).sort(), ['egret', 'phyto', 'tilapia']);
   const rng = G.seededRng(7);
   for (let i = 0; i < 300; i++) {
     const a = Bot.choose(s, { level: 'easy', rng });
-    assert.ok(!['egret', 'phyto'].includes(a.species), a.species);
+    assert.ok(!['egret', 'phyto', 'tilapia'].includes(a.species), a.species);
   }
 });
 test('簡單：全部都會倒時，還是會抽一個', () => {

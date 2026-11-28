@@ -33,23 +33,26 @@ test('塔形：每層 3／4／3／2，兩種鳥在最上層', () => {
 test('被誰吃的索引', () => {
   assert.deepStrictEqual(web.eatenBy.phyto, ['daphnia', 'larva', 'tadpole', 'tilapia']);
   assert.deepStrictEqual(web.eatenBy.tadpole, ['nymph', 'kingfisher', 'egret']);
-  assert.deepStrictEqual(web.eatenBy.snail, []);
+  assert.deepStrictEqual(web.eatenBy.snail, ['tilapia']);   // 老師 2026-11-28 決定加入：吳郭魚吃福壽螺幼螺
 });
 
 // ───────── 已驗算的情境（工作清單） ─────────
-test('完整食物網：只有抽浮游藻會垮，帶走 9 種', () => {
+test('完整食物網：抽浮游藻（4 種）、吳郭魚（3 種）會垮，其他都安全', () => {
   const t = FW.removalTable(web, null);
-  assert.strictEqual(t[0].id, 'phyto'); assert.strictEqual(t[0].total, 9); assert.ok(t[0].collapsed);
-  for (const row of t.slice(1)) assert.strictEqual(row.total, 0, `${row.id} 應該帶走 0 種，實際 ${row.total}`);
+  assert.deepStrictEqual(t.slice(0, 2).map(r => [r.id, r.total, r.collapsed]), [['phyto', 4, true], ['tilapia', 3, true]]);
+  for (const row of t.slice(2)) assert.strictEqual(row.total, 0, `${row.id} 應該帶走 0 種，實際 ${row.total}`);
 });
-test('抽浮游藻：餓死與「蝌蚪失控吃光附著藻」都出現', () => {
+test('抽浮游藻：水蚤、孑孓餓死 → 大肚魚、水蠆餓死；吳郭魚食物 6 剩 3 撐住', () => {
   const r = FW.cascade(web, null, 'phyto');
-  assert.deepStrictEqual(ids(r), [
-    ['daphnia', 'larva'], ['gambusia', 'nymph', 'tilapia'], ['egret', 'kingfisher'], ['peri'], ['tadpole'],
-  ]);
-  const peri = r.waves[3].deaths[0];
-  assert.strictEqual(peri.cause, 'overgrazed'); assert.deepStrictEqual(peri.by, ['tadpole']);
-  assert.deepStrictEqual(sorted(r.alive), ['hornwort', 'snail']);
+  assert.deepStrictEqual(ids(r), [['daphnia', 'larva'], ['gambusia', 'nymph']]);
+  assert.deepStrictEqual(sorted(r.alive), ['egret', 'hornwort', 'kingfisher', 'peri', 'snail', 'tadpole', 'tilapia']);
+});
+test('抽吳郭魚：福壽螺失去唯一天敵而失控，吃光附著藻與金魚藻，自己也餓死', () => {
+  const r = FW.cascade(web, null, 'tilapia');
+  assert.deepStrictEqual(ids(r), [['hornwort', 'peri'], ['snail']]);
+  for (const d of r.waves[0].deaths) { assert.strictEqual(d.cause, 'overgrazed'); assert.deepStrictEqual(d.by, ['snail']); }
+  assert.deepStrictEqual(r.waves[0].booming, ['snail']);
+  assert.ok(r.collapsed);
 });
 test('先抽翠鳥 0 種；再抽小白鷺，吳郭魚失控，三波帶走 10 種', () => {
   const [a, b] = play(web, ['kingfisher', 'egret']);
@@ -57,22 +60,24 @@ test('先抽翠鳥 0 種；再抽小白鷺，吳郭魚失控，三波帶走 10 �
   assert.strictEqual(b.total, 10); assert.ok(b.collapsed);
   assert.deepStrictEqual(ids(b), [
     ['hornwort', 'peri', 'phyto'],
-    ['daphnia', 'larva', 'snail', 'tadpole', 'tilapia'],
-    ['gambusia', 'nymph'],
+    ['daphnia', 'larva', 'snail', 'tadpole'],
+    ['gambusia', 'nymph', 'tilapia'],
   ]);
   for (const d of b.waves[0].deaths) { assert.strictEqual(d.cause, 'overgrazed'); assert.deepStrictEqual(d.by, ['tilapia']); }
   // 兩種鳥都沒了：吳郭魚、大肚魚，還有天敵只有小白鷺的水蠆都爆量
   assert.deepStrictEqual(sorted(b.waves[0].booming), ['gambusia', 'nymph', 'tilapia']);
-  const til = b.waves[1].deaths.find(d => d.id === 'tilapia');
-  assert.deepStrictEqual([til.cause, til.left, til.orig], ['starve', 2, 5]);
+  // 第 2 波開始時吳郭魚還剩水蚤、孑孓、福壽螺（6 剩 3＝50%）撐住，第 3 波才餓死
+  const til = b.waves[2].deaths.find(d => d.id === 'tilapia');
+  assert.deepStrictEqual([til.cause, til.left, til.orig], ['starve', 0, 6]);
   assert.deepStrictEqual(b.alive, []);
 });
 test('死因說明文字', () => {
   const b = play(web, ['kingfisher', 'egret'])[1];
   const txt = b.waves.flatMap(w => w.deaths.map(d => FW.describeDeath(web, d)));
   assert.ok(txt.includes('金魚藻：被失控爆量的吳郭魚吃光'), txt.join('\n'));
-  assert.ok(txt.includes('吳郭魚：食物 5 種只剩 2 種 → 餓死'), txt.join('\n'));
   assert.ok(txt.includes('大肚魚：食物全部消失 → 餓死'), txt.join('\n'));
+  const p = FW.cascade(web, null, 'phyto').waves.flatMap(w => w.deaths.map(d => FW.describeDeath(web, d)));
+  assert.ok(p.includes('蜻蜓水蠆：食物 3 種只剩 1 種 → 餓死'), p.join('\n'));
 });
 
 // ───────── 餓死比例邊界 ─────────
@@ -112,16 +117,18 @@ test('關掉由上而下：連抽兩種鳥都不會死任何物種', () => {
 });
 test('只有生產者會被吃光：大肚魚、水蠆爆量時，水蚤、孑孓、蝌蚪不會死', () => {
   // 吳郭魚先移除，避免牠吃光生產者；之後兩種鳥都抽掉
-  const [t, k, e] = play(web, ['tilapia', 'kingfisher', 'egret']);
-  assert.strictEqual(t.total + k.total, 0);
+  const [, k, e] = play(web, ['tilapia', 'kingfisher', 'egret']);
+  assert.strictEqual(k.total, 0);
   assert.deepStrictEqual(sorted(e.booming), ['gambusia', 'nymph']);
   assert.strictEqual(e.total, 0, JSON.stringify(e.dead));
 });
-test('原本沒有天敵的物種（鳥、福壽螺）永遠不會爆量', () => {
-  for (const id of ['kingfisher', 'egret', 'snail']) {
+test('原本沒有天敵的物種（兩種鳥）永遠不會爆量；福壽螺在吳郭魚消失後會爆量', () => {
+  for (const id of ['kingfisher', 'egret']) {
     assert.ok(!FW.boomingOf(web, [id]).includes(id), id);
     assert.ok(!FW.boomingOf(web, web.ids).includes(id), id);
   }
+  assert.ok(!FW.boomingOf(web, web.ids).includes('snail'));
+  assert.ok(FW.boomingOf(web, web.ids.filter(x => x !== 'tilapia')).includes('snail'));
 });
 test('爆量物種與牠吃光的生產者同一波死亡也照算', () => {
   // x 吃 p；y 吃 x 和 q；抽 y → x 爆量吃光 p，同時 x 不餓

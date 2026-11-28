@@ -45,15 +45,15 @@ const frame = pg => pg.evaluate(() => new Promise(r => requestAnimationFrame(() 
       // 改用固定先手，方便檢查；這個測試只看畫面結果，關掉動畫（動畫在 ui-anim.js 測）
       await pg.evaluate(() => { __app.S.fx = false; __app.localStart(['小明', '小華'], { first: 0 }); }); await frame(pg);
       await checkLayout(pg, name);
-      assert.strictEqual((await countLinks(pg)).all, 23, name + '：食性連線應有 23 條');
+      assert.strictEqual((await countLinks(pg)).all, 24, name + '：食性連線應有 24 條');
       const status = await pg.$eval('#tbStatus', e => e.textContent);
       assert.ok(status.includes('輪到 小明') && status.includes('這一步帶走 3 種就會倒'), status);
       await pg.screenshot({ path: path.join(OUT, `${name}-1-start.png`), fullPage: true });
 
-      // 點吳郭魚：吃 5 種（綠）、被 2 種吃（紅）
+      // 點吳郭魚：吃 6 種（綠）、被 2 種吃（紅）
       await pg.click('.sp[data-id="tilapia"]'); await frame(pg);
       const lk = await countLinks(pg);
-      assert.deepStrictEqual([lk.eat, lk.eaten], [5, 2], name + '：吳郭魚的連線');
+      assert.deepStrictEqual([lk.eat, lk.eaten], [6, 2], name + '：吳郭魚的連線');
       const det = await pg.$eval('#detail', e => e.textContent);
       assert.ok(det.includes('外來種') && det.includes('浮游藻類') && det.includes('小白鷺'), det);
       await pg.screenshot({ path: path.join(OUT, `${name}-2-select.png`), fullPage: true });
@@ -65,7 +65,7 @@ const frame = pg => pg.evaluate(() => new Promise(r => requestAnimationFrame(() 
       await pg.click('#detail [data-act="remove"]'); await frame(pg);
       assert.ok(await pg.$eval('.sp[data-id="kingfisher"]', e => e.classList.contains('gone')), '翠鳥應變成空位');
       assert.ok((await pg.$eval('#tbStatus', e => e.textContent)).includes('輪到 小華'));
-      assert.strictEqual((await countLinks(pg)).all, 20, name + '：抽掉翠鳥後剩 20 條連線');
+      assert.strictEqual((await countLinks(pg)).all, 21, name + '：抽掉翠鳥後剩 21 條連線');
 
       // 小華抽小白鷺 → 塔倒
       await pg.click('.sp[data-id="egret"]'); await frame(pg);
@@ -77,7 +77,7 @@ const frame = pg => pg.evaluate(() => new Promise(r => requestAnimationFrame(() 
       assert.ok(!(await pg.$eval('#modal', e => e.classList.contains('hidden'))), '塔倒應跳出關鍵物種卡');
       await pg.click('#modal .modal-x'); await frame(pg);
       await pg.click('.sp[data-id="tilapia"]'); await frame(pg);
-      assert.ok((await pg.$eval('#detail', e => e.textContent)).includes('食物 5 種只剩 2 種'), '死因說明');
+      assert.ok((await pg.$eval('#detail', e => e.textContent)).includes('吳郭魚：食物全部消失 → 餓死'), '死因說明');
       await pg.screenshot({ path: path.join(OUT, `${name}-3-collapse.png`), fullPage: true });
 
       // 再玩一次

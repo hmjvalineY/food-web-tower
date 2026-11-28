@@ -48,7 +48,8 @@ async function noOverflow(pg, label) {
       await pg.click('#modal [data-act="lab"]'); await frame(pg);
       let rows = await pg.$$eval('.bar-row', l => l.map(e => ({ n: e.querySelector('.bar-name').textContent.trim(), v: e.querySelector('.bar-val').textContent, key: e.classList.contains('key'), crit: !!e.querySelector('.bar.crit') })));
       assert.strictEqual(rows.length, 12, '開局 12 種');
-      assert.ok(rows[0].n.includes('浮游藻類') && rows[0].v.startsWith('9 種') && rows[0].crit, JSON.stringify(rows[0]));
+      assert.ok(rows[0].n.includes('浮游藻類') && rows[0].v.startsWith('4 種') && rows[0].crit, JSON.stringify(rows[0]));
+      assert.ok(rows[1].n.includes('吳郭魚') && rows[1].v.startsWith('3 種') && rows[1].crit, JSON.stringify(rows[1]));
       assert.ok(rows.find(r => r.n.includes('小白鷺')).key, '關鍵物種粗框');
       await noOverflow(pg, name + ' 移除實驗');
       await pg.screenshot({ path: path.join(OUT, `${name}-2-lab-start.png`) });
