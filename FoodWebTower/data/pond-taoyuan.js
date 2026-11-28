@@ -1,6 +1,6 @@
-/* 桃園埤塘食物網（12 種）
- * ⚠️ 草案：食性連線尚未查證出處、尚未經老師審核（工作清單 T1）。
- *    審核完成後把 draft 改成 false，並在 refs 填上每條連線的出處。
+/* 桃園埤塘食物網（12 種、24 條食性連線）
+ * 2026-11-28 老師審核通過；每條連線的出處見 refs 與 資料審核/埤塘物種審核表.md。
+ * 改了食性要同步改 refs，tests/data.test.js 會檢查。
  * eats：這個物種吃哪些物種（填代號）；生產者為空陣列。
  * alien：外來種。
  */
@@ -9,7 +9,7 @@
   root.FW_DATA['pond-taoyuan'] = {
     id: 'pond-taoyuan',
     title: '桃園埤塘',
-    draft: true,
+    draft: false,   // 2026-11-28 老師審核通過
     species: [
       { id: 'phyto', name: '浮游藻類', icon: '🟢', sci: '綠藻、矽藻等', alien: false, eats: [],
         note: '懸浮在水中的微小藻類，行光合作用，是埤塘食物網最主要的能量來源。' },

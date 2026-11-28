@@ -12,7 +12,7 @@
 食物網疊疊樂/
 ├─ FoodWebTower/          ← 網站本體（發佈的就是這個資料夾）
 │  ├─ index.html、style.css
-│  ├─ data/pond-taoyuan.js   桃園埤塘 12 種（草案，待審）
+│  ├─ data/pond-taoyuan.js   桃園埤塘 12 種、24 條食性連線（已審核，附出處）
 │  ├─ web.js                 連鎖滅絕引擎（瀏覽器與 Node 共用）
 │  ├─ game.js                遊戲流程：輪流、塔倒、勝負（狀態全是 JSON）
 │  ├─ bot.js                 電腦玩家（簡單／困難＝完整解出賽局）
