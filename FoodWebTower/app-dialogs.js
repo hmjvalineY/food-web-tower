@@ -11,6 +11,8 @@ const Dialogs = (() => {
   function close() { $('modal').className = 'modal hidden'; $('modalBody').innerHTML = ''; }
   const isOpen = () => !$('modal').classList.contains('hidden');
 
+  // 「再玩一次」：單機開新局、房主回大廳、加入者沒有這個按鈕
+  const againBtn = cls => S.mode === 'client' ? '' : `<button class="btn ${cls}" data-act="again">${S.mode === 'host' ? '回大廳再玩一局' : '再玩一次'}</button>`;
   const icon = (web, id) => `<span class="emoji">${web.byId[id].icon || '❔'}</span>`;
   function shortCause(web, d) {
     if (d.cause === 'overgrazed') return `被${d.by.map(web.name).join('、')}吃光`;
@@ -40,7 +42,7 @@ const Dialogs = (() => {
   function keystone() {
     const s = S.state; if (!s || s.phase !== 'gameover') return;
     const web = Game.webOf(s), r = s.result;
-    const btns = `<div class="actions dlg-actions"><button class="btn primary" data-act="lab">🔬 生態實驗室</button><button class="btn" data-act="again">再玩一次</button><button class="btn ghost" data-act="close">看盤面</button></div>`;
+    const btns = `<div class="actions dlg-actions"><button class="btn primary" data-act="lab">🔬 生態實驗室</button>${againBtn('')}<button class="btn ghost" data-act="close">看盤面</button></div>`;
     if (r.type === 'draw') {
       open(`<div class="ks-head draw"><div class="ks-title">🌫️ 平手</div></div>
         <p class="ks-text">${s.history.length} 步之後，所有物種都被抽光了，塔卻一直沒有倒。<br>生態系不一定會「轟然倒下」，也可能被<b>一點一點拆光</b>。</p>${btns}`, 'ks');
@@ -78,7 +80,7 @@ const Dialogs = (() => {
     open(`<h2 class="dlg-title">🔬 生態實驗室</h2>
       <div class="tabs" role="tablist">${tabs.map(([k, t]) => `<button class="tab${k === labTab ? ' on' : ''}" role="tab" aria-selected="${k === labTab}" data-tab="${k}">${t}</button>`).join('')}</div>
       <div class="tab-body">${body}</div>
-      <div class="actions dlg-actions">${s.phase === 'gameover' ? '<button class="btn" data-act="keystone">🔑 關鍵物種卡</button><button class="btn primary" data-act="again">再玩一次</button>' : ''}<button class="btn ghost" data-act="close">關閉</button></div>`, 'lab');
+      <div class="actions dlg-actions">${s.phase === 'gameover' ? '<button class="btn" data-act="keystone">🔑 關鍵物種卡</button>' + againBtn('primary') : ''}<button class="btn ghost" data-act="close">關閉</button></div>`, 'lab');
   }
 
   // 單獨移除實驗：橫條圖（單一數列，名稱與數字直接標在每一列，也可當表格讀）
@@ -140,7 +142,7 @@ const Dialogs = (() => {
     if (act === 'close') close();
     else if (act === 'lab') lab('exp');
     else if (act === 'keystone') keystone();
-    else if (act === 'again') { close(); localStart(S.state.players.map(p => ({ name: p.name, bot: p.bot })), { rules: S.state.rules, hint: S.state.hint }); }
+    else if (act === 'again') { close(); playAgain(); }
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) close(); });
 

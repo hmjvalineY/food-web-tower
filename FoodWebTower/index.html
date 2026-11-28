@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="netbar" class="netbar hidden" role="status"></div>
+<div id="toast" class="toast hidden" role="status"></div>
 
 <!-- 首頁 -->
 <section id="home" class="wrap home">
@@ -23,10 +25,40 @@
   </div>
 
   <div class="card setup">
-    <h2 class="setup-h">👥 玩家（同一台裝置輪流）</h2>
-    <div id="players" class="players"></div>
-    <button id="btnAddPlayer" class="btn small">＋ 加一位</button>
+    <div class="seg modes" role="tablist">
+      <button class="seg-b on" data-mode="local" role="tab" aria-selected="true">🏠 同一台裝置</button>
+      <button class="seg-b" data-mode="net" role="tab" aria-selected="false">🌐 連線對戰</button>
+    </div>
 
+    <!-- 同一台裝置 -->
+    <div id="paneLocal">
+      <h2 class="setup-h">👥 玩家（同一台裝置輪流）</h2>
+      <div id="players" class="players"></div>
+      <button id="btnAddPlayer" class="btn small">＋ 加一位</button>
+    </div>
+
+    <!-- 連線對戰 -->
+    <div id="paneNet" class="hidden">
+      <label class="set-row"><span>你的名字</span><input id="netName" maxlength="10" placeholder="例如：小明"></label>
+      <div class="net-box">
+        <h3>👑 老師／房主</h3>
+        <p class="muted">建立房間後，學生用手機掃 QR Code 或輸入 4 碼代碼加入（2～4 人，可加電腦）。</p>
+        <div class="start-row">
+          <button id="btnCreate" class="btn primary">建立房間</button>
+          <button id="btnHostResume" class="btn hidden">↩ 繼續主持房間 <b id="hostResumeCode"></b></button>
+        </div>
+      </div>
+      <div class="net-box">
+        <h3>🙋 加入房間</h3>
+        <div class="start-row">
+          <input id="codeInput" class="code-input" maxlength="4" placeholder="代碼" autocomplete="off" autocapitalize="characters">
+          <button id="btnJoin" class="btn primary">加入</button>
+          <button id="btnWatch" class="btn" title="不佔座位，只看全場（適合老師投影到教室螢幕）">📺 觀戰／投影</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="homeSettingsSlot"></div>
     <details id="settingsBox" class="settings">
       <summary>⚙️ 設定</summary>
       <label class="set-row"><span>塔倒門檻</span>
@@ -58,11 +90,39 @@
       <button id="btnResetSettings" class="btn small ghost">恢復預設值</button>
     </details>
 
-    <div class="start-row">
+    <div id="localStartRow" class="start-row">
       <button id="btnStart" class="btn primary big">▶ 開始</button>
       <button id="btnResume" class="btn hidden">↩ 繼續上一局</button>
     </div>
     <p class="muted">桃園埤塘 · 12 種物種 · 24 條食性連線（每條都附出處）</p>
+  </div>
+</section>
+
+<!-- 連線大廳 -->
+<section id="lobby" class="wrap hidden">
+  <div class="card lobby-card">
+    <div class="lobby-top">
+      <div>
+        <div class="muted">房間代碼</div>
+        <div id="lobbyCode" class="room-code"></div>
+        <div id="joinLink" class="muted join-link"></div>
+      </div>
+      <div id="qr" class="qr"></div>
+    </div>
+    <h2 class="setup-h">👥 玩家 <span id="pcount"></span></h2>
+    <ul id="plist" class="plist"></ul>
+    <div id="lobbyWatchers" class="muted"></div>
+    <div id="hostCtl" class="hidden">
+      <div class="start-row">
+        <button id="btnAddEasy" class="btn small">＋ 🤖 簡單電腦</button>
+        <button id="btnAddHard" class="btn small">＋ 🤖 困難電腦</button>
+      </div>
+      <div id="lobbySettingsSlot"></div>
+      <div class="start-row"><button id="btnLobbyStart" class="btn primary big">▶ 開始遊戲</button></div>
+    </div>
+    <div id="lobbyRules" class="lobby-rules"></div>
+    <div id="guestWait" class="guest-wait hidden"></div>
+    <div class="start-row"><button id="btnLeave" class="btn small ghost">← 離開房間</button></div>
   </div>
 </section>
 
@@ -71,6 +131,17 @@
   <header class="topbar">
     <div class="tb-title">食物網疊疊樂 <span id="tbWeb" class="muted"></span></div>
     <div id="tbStatus" class="tb-status"></div>
+    <span id="tbRoom" class="room-chip hidden"></span>
+    <button id="btnProj" class="btn small ghost" title="投影模式（字和塔放大）">📺</button>
+    <span class="menu-wrap">
+      <button id="btnHostMenu" class="btn small ghost hidden" title="老師控制">👑</button>
+      <div id="hostMenu" class="menu hidden">
+        <button data-cmd="pause">⏸️ 暫停</button>
+        <button data-cmd="resume">▶️ 繼續</button>
+        <button data-cmd="proxy">🤖 替離線玩家出手一步</button>
+        <button data-cmd="lobby">🔁 回大廳（再玩一局）</button>
+      </div>
+    </span>
     <button id="btnHome" class="btn small ghost" title="回首頁">🏠</button>
   </header>
 
@@ -104,11 +175,15 @@
   </div>
 </div>
 
+<script src="config.js"></script>
+<script src="lib/peerjs.min.js"></script>
+<script src="lib/qrcode.min.js"></script>
 <script src="data/pond-taoyuan.js"></script>
 <script src="web.js"></script>
 <script src="game.js"></script>
 <script src="bot.js"></script>
 <script src="app-core.js"></script>
+<script src="net.js"></script>
 <script src="fx.js"></script>
 <script src="app-dialogs.js"></script>
 <script src="app-render.js"></script>

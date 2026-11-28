@@ -1,11 +1,21 @@
-/* 食物網疊疊樂 — 首頁（玩家、設定、繼續上一局）與事件綁定（最後載入） */
+/* 食物網疊疊樂 — 首頁（同一台裝置／連線對戰、設定）、大廳、頂列選單與事件綁定（最後載入） */
 'use strict';
 (function () {
   const MAX_PLAYERS = 4;
   const DEFAULT_PLAYERS = [{ name: '小明', bot: null }, { name: '小華', bot: null }];
   const TYPE_LABEL = { '': '👤 人類', easy: '🤖 簡單電腦', hard: '🤖 困難電腦' };
 
-  // ───── 玩家列表 ─────
+  // ───── 首頁：同一台裝置／連線對戰 ─────
+  function setHomeMode(m) {
+    document.querySelectorAll('.modes [data-mode]').forEach(b => { const on = b.dataset.mode === m; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    $('paneLocal').classList.toggle('hidden', m !== 'local');
+    $('localStartRow').classList.toggle('hidden', m !== 'local');
+    $('paneNet').classList.toggle('hidden', m !== 'net');
+    store.set('fwt-home-mode', m);
+  }
+  document.querySelector('.modes').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b) setHomeMode(b.dataset.mode); });
+
+  // ───── 玩家列表（同一台裝置） ─────
   let players = (store.get('fwt-players') || DEFAULT_PLAYERS).slice(0, MAX_PLAYERS);
   if (players.length < 2) players = DEFAULT_PLAYERS.slice();
   function drawPlayers() {
@@ -34,7 +44,7 @@
     players.push({ name: '', bot: null }); store.set('fwt-players', players); drawPlayers();
   });
 
-  // ───── 設定 ─────
+  // ───── 設定（首頁與房主的大廳共用同一塊） ─────
   const SET_DEFAULT = { collapse: 's0.25', starve: '0.5', topDown: true, hint: false, fx: 'auto' };
   function loadSettings() {
     const s = Object.assign({}, SET_DEFAULT, store.get('fwt-settings') || {});
@@ -56,21 +66,75 @@
     if (s.collapse[0] === 's') r.collapseShare = +s.collapse.slice(1); else r.collapseAt = +s.collapse.slice(1);
     return r;
   }
-  $('settingsBox').addEventListener('change', readSettings);
-  $('btnResetSettings').addEventListener('click', () => { store.set('fwt-settings', SET_DEFAULT); loadSettings(); });
+  $('settingsBox').addEventListener('change', () => {
+    const s = readSettings();
+    if (S.mode === 'host' && !S.game) Net.setRules(rulesFrom(s), s.hint);
+  });
+  $('btnResetSettings').addEventListener('click', () => {
+    store.set('fwt-settings', SET_DEFAULT); loadSettings();
+    if (S.mode === 'host' && !S.game) { const s = readSettings(); Net.setRules(rulesFrom(s), s.hint); }
+  });
+  // 設定區跟著畫面移動：房主在大廳時搬到大廳裡，回首頁再搬回來
+  function placeSettings() {
+    const inLobby = S.mode === 'host' && !$('lobby').classList.contains('hidden');
+    const slot = inLobby ? $('lobbySettingsSlot') : $('homeSettingsSlot');
+    if ($('settingsBox').parentNode !== slot) slot.appendChild($('settingsBox'));
+    if (inLobby) $('settingsBox').open = true;
+  }
+  new MutationObserver(placeSettings).observe($('lobby'), { attributes: true, attributeFilter: ['class'] });
 
-  // ───── 開始／繼續 ─────
+  // ───── 同一台裝置：開始／繼續 ─────
   $('btnStart').addEventListener('click', () => {
     readPlayers();
     const s = readSettings();
     localStart(players.map((p, i) => ({ name: p.name || `玩家 ${i + 1}`, bot: p.bot })), { rules: rulesFrom(s), hint: s.hint });
   });
   $('btnResume').addEventListener('click', () => { const g = savedGame(); if (g) resumeGame(g); });
-  function refreshResume() { const g = savedGame(); $('btnResume').classList.toggle('hidden', !(g && g.phase === 'play')); }
-  window.addEventListener('fwt-home', refreshResume);
 
-  // ───── 遊戲畫面事件 ─────
-  $('btnHome').addEventListener('click', goHome);
+  // ───── 連線對戰 ─────
+  $('netName').value = store.get('fwt-name') || '';
+  const netName = () => { const n = $('netName').value.trim(); if (n) store.set('fwt-name', n); return n; };
+  $('btnCreate').addEventListener('click', () => {
+    const name = netName(); if (!name) { toast('請先輸入你的名字'); $('netName').focus(); return; }
+    const s = readSettings();
+    Net.hostCreate(name, { rules: rulesFrom(s), hint: s.hint });
+  });
+  $('btnHostResume').addEventListener('click', () => Net.hostResume());
+  const join = watch => {
+    const name = watch ? '觀戰' : netName();
+    if (!watch && !name) { toast('請先輸入你的名字'); $('netName').focus(); return; }
+    Net.clientJoin($('codeInput').value, name, watch);
+  };
+  $('btnJoin').addEventListener('click', () => join(false));
+  $('btnWatch').addEventListener('click', () => join(true));
+  $('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') join(false); });
+  $('codeInput').addEventListener('input', () => { $('codeInput').value = $('codeInput').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
+
+  // ───── 大廳 ─────
+  $('btnAddEasy').addEventListener('click', () => Net.addBot('easy'));
+  $('btnAddHard').addEventListener('click', () => Net.addBot('hard'));
+  $('btnLobbyStart').addEventListener('click', () => Net.start());
+  $('plist').addEventListener('click', e => { const k = e.target.closest('[data-kick]'); if (k) Net.removePlayer(+k.dataset.kick); });
+  $('btnLeave').addEventListener('click', () => {
+    if (S.mode === 'host' && !confirm('確定關閉房間？所有人都會離開。')) return;
+    goHome();
+  });
+
+  function refreshHome() {
+    const g = savedGame();
+    $('btnResume').classList.toggle('hidden', !(g && g.phase === 'play'));
+    const h = Net.hostSaved();
+    $('btnHostResume').classList.toggle('hidden', !h);
+    if (h) $('hostResumeCode').textContent = h.code;
+    placeSettings();
+  }
+  window.addEventListener('fwt-home', refreshHome);
+
+  // ───── 遊戲畫面 ─────
+  $('btnHome').addEventListener('click', () => {
+    if (S.mode === 'host' && S.game && S.game.phase === 'play' && !confirm('確定離開？房間會暫停，之後可以在首頁「繼續主持房間」。')) return;
+    goHome();
+  });
   $('rows').addEventListener('click', e => { const b = e.target.closest('.sp'); if (b) select(b.dataset.id); });
   $('detail').addEventListener('click', e => {
     const c = e.target.closest('.chip[data-id]'); if (c) { select(c.dataset.id); return; }
@@ -81,10 +145,23 @@
   });
   $('banner').addEventListener('click', e => {
     const a = e.target.closest('[data-act]'); if (!a) return;
-    if (a.dataset.act === 'again') localStart(S.state.players.map(p => ({ name: p.name, bot: p.bot })), { rules: S.state.rules, hint: S.state.hint });
+    if (a.dataset.act === 'again') playAgain();
     else if (a.dataset.act === 'home') goHome();
     else if (a.dataset.act === 'keystone') Dialogs.keystone();
     else if (a.dataset.act === 'lab') Dialogs.lab('exp');
+  });
+  // 投影模式
+  $('btnProj').addEventListener('click', () => { document.body.classList.toggle('proj'); Render.links(); });
+  // 老師選單
+  $('btnHostMenu').addEventListener('click', e => { e.stopPropagation(); $('hostMenu').classList.toggle('hidden'); });
+  document.addEventListener('click', e => { if (!e.target.closest('.menu-wrap')) $('hostMenu').classList.add('hidden'); });
+  $('hostMenu').addEventListener('click', e => {
+    const b = e.target.closest('[data-cmd]'); if (!b || b.disabled) return;
+    $('hostMenu').classList.add('hidden');
+    const c = b.dataset.cmd;
+    if (c === 'pause' || c === 'resume') teacherCmd(c);
+    else if (c === 'proxy') Net.proxyMove();
+    else if (c === 'lobby') { if (S.game && S.game.phase === 'play' && !confirm('目前這局還沒結束，確定回大廳？')) return; Net.backToLobby(); }
   });
 
   // 視窗大小改變時重畫連線
@@ -94,7 +171,11 @@
   // ───── 啟動 ─────
   drawPlayers();
   loadSettings();
+  const qp = new URLSearchParams(location.search);
+  if (qp.get('room')) { $('codeInput').value = qp.get('room').toUpperCase().slice(0, 4); setHomeMode('net'); }
+  else setHomeMode(store.get('fwt-home-mode') === 'net' ? 'net' : 'local');
+  refreshHome();
+  if (Net.autoResume()) return;     // 重新整理時回到原本的房間
   const live = liveGame();          // 這個分頁剛才在玩的局（重新整理不掉局）
   if (live) resumeGame(live);
-  else refreshResume();
 })();

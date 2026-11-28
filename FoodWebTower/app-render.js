@@ -16,23 +16,51 @@ const Render = (() => {
   const goneShort = g => g.how === 'removed' ? `第 ${g.turn} 步被抽掉` : g.how === 'starve' ? `第 ${g.turn} 步餓死` : `第 ${g.turn} 步被吃光`;
 
   function top() {
-    const s = S.state, web = Game.webOf(s);
+    const s = S.state;
+    // 房間代碼與老師選單（連線時）
+    const net = isNet();
+    $('tbRoom').classList.toggle('hidden', !net);
+    if (net) {
+      const code = S.mode === 'host' ? Net.code() : S.lobby && S.lobby.code;
+      const who = S.mode === 'host' ? '👑 房主' : S.watch ? '📺 觀戰' : (S.myPid != null && s ? `你是 ${esc(s.players[S.myPid].name)}` : '');
+      $('tbRoom').innerHTML = `房間 <b>${esc(code || '')}</b>${who ? ' · ' + who : ''}`;
+    }
+    const canTeach = S.mode === 'host' || S.mode === 'local';
+    $('btnHostMenu').classList.toggle('hidden', !canTeach || !s);
+    if (!s) return;
+    const web = Game.webOf(s);
     $('tbWeb').textContent = '· ' + web.title + (web.draft ? '（草案）' : '');
     if (s.phase === 'play') {
       const thr = FW.collapseThreshold(s.rules, s.alive.length - 1);
-      $('tbStatus').innerHTML = `第 ${s.turn} 步 · 輪到 <b>${pname(s.players[s.current])}</b> · 剩 ${s.alive.length} 種` +
+      const cur = s.players[s.current];
+      const me = isNet() && S.myPid === s.current ? '（你）' : '';
+      $('tbStatus').innerHTML = (s.paused ? '<span class="paused-tag">⏸️ 暫停中</span> ' : '') +
+        `第 ${s.turn} 步 · 輪到 <b>${pname(cur)}${me}</b>${offline(s, s.current) ? ' <span class="off-tag">離線</span>' : ''} · 剩 ${s.alive.length} 種` +
         `<span class="thr">這一步帶走 ${thr} 種就會倒</span>` + (s.hint ? ' <span class="muted">🔍 提示模式</span>' : '');
     } else {
       $('tbStatus').innerHTML = `遊戲結束 · 共 ${s.history.length} 步`;
     }
+    // 老師選單：依狀態啟用
+    const m = $('hostMenu');
+    m.querySelector('[data-cmd="pause"]').disabled = s.phase !== 'play' || s.paused;
+    m.querySelector('[data-cmd="resume"]').disabled = !s.paused;
+    m.querySelector('[data-cmd="proxy"]').classList.toggle('hidden', S.mode !== 'host');
+    m.querySelector('[data-cmd="proxy"]').disabled = !(s.phase === 'play' && !s.paused && offline(s, s.current));
+    m.querySelector('[data-cmd="lobby"]').classList.toggle('hidden', S.mode !== 'host');
   }
 
   function banner() {
     const s = S.state, b = $('banner'), web = Game.webOf(s);
-    if (s.phase !== 'gameover') { if (!b.textContent || b.dataset.over) { b.className = 'banner hidden'; b.textContent = ''; delete b.dataset.over; } return; }
+    if (s.phase !== 'gameover') {
+      if (s.paused) { b.className = 'banner pause'; b.dataset.over = '1'; b.innerHTML = '⏸️ 老師暫停了遊戲，請看前面。'; return; }
+      if (!b.textContent || b.dataset.over) { b.className = 'banner hidden'; b.textContent = ''; delete b.dataset.over; }
+      return;
+    }
+    const againBtn = S.mode === 'client' ? '<span class="muted">等房主開新的一局……</span>'
+      : `<button class="btn primary" data-act="again">${S.mode === 'host' ? '回大廳再玩一局' : '再玩一次'}</button>`;
     const r = s.result, again = `<div class="actions" style="justify-content:center;margin-top:8px">` +
       (r.type === 'collapse' ? `<button class="btn" data-act="keystone">🔑 關鍵物種卡</button>` : '') +
-      `<button class="btn" data-act="lab">🔬 生態實驗室</button><button class="btn primary" data-act="again">再玩一次</button><button class="btn" data-act="home">回首頁</button></div>`;
+      `<button class="btn" data-act="lab">🔬 生態實驗室</button>${againBtn}<button class="btn" data-act="home">${isNet() ? '離開房間' : '回首頁'}</button></div>`;
     b.dataset.over = '1';
     if (r.type === 'collapse') {
       const m = s.history[s.history.length - 1];
@@ -124,17 +152,31 @@ const Render = (() => {
     return `<button class="chip ${kind}${g ? ' gone' : ''}" data-id="${id}">${web.byId[id].icon ? `<span class="emoji">${web.byId[id].icon}</span> ` : ''}${esc(web.name(id))}</button>`;
   }
 
+  const isNet = () => S.mode === 'host' || S.mode === 'client';
+  const offline = (s, pid) => isNet() && !s.players[pid].bot && !Net.connectedOf(pid);
+  // 「輪到誰」的一句話（說明區沒選物種時、選了物種但不是你的回合時）
+  function turnLine(s) {
+    const cur = s.players[s.current], name = esc(cur.name);
+    if (s.paused) return `<div class="prompt">⏸️ 老師暫停了遊戲，請稍等。</div>`;
+    if (cur.bot) return `<div class="prompt bot-think">🤖 <b>${name}</b>（電腦${cur.bot === 'hard' ? '・困難' : '・簡單'}）思考中<span class="dots"></span></div>`;
+    if (isMyTurn(s)) {
+      return isNet()
+        ? `<div class="prompt">🎯 <b>輪到你了（${name}）！</b>點一個物種，看看牠吃誰、被誰吃，再決定要抽掉誰。</div>`
+        : `<div class="prompt">輪到 <b>${name}</b>：點一個物種，看看牠吃誰、被誰吃，再決定要抽掉誰。</div>`;
+    }
+    const off = offline(s, s.current) ? `<div class="muted">（${name} 目前離線${S.mode === 'host' ? '，可以用 👑 選單「替離線玩家出手一步」' : '，等他重新連線或房主代打'}）</div>` : '';
+    return `<div class="prompt">${S.watch ? '📺 觀戰中：' : '⏳ '}等待 <b>${name}</b> 抽掉一個物種……</div>${off}`;
+  }
+
   function detail() {
     const s = S.state, web = Game.webOf(s), alive = new Set(s.alive), el = $('detail');
     const id = S.selected;
-    const botTurn = s.phase === 'play' && !!s.players[s.current].bot;
+    const mine = isMyTurn(s);
     if (!id) {
-      if (botTurn) {
-        el.innerHTML = `<div class="prompt bot-think">🤖 <b>${esc(s.players[s.current].name)}</b>（電腦${s.players[s.current].bot === 'hard' ? '・困難' : '・簡單'}）思考中<span class="dots"></span></div>` +
-          `<div class="muted">這段時間可以點物種，看看牠和其他物種的關係。</div>`;
-      } else if (s.phase === 'play') {
-        el.innerHTML = `<div class="prompt">輪到 <b>${esc(s.players[s.current].name)}</b>：點一個物種，看看牠吃誰、被誰吃，再決定要抽掉誰。</div>` +
-          `<div class="muted">塔倒的條件：一步帶走的物種 ≥ 剩下物種的 1/4（至少 1 種）。抽的人輸。</div>`;
+      if (s.phase === 'play') {
+        el.innerHTML = turnLine(s) + (mine
+          ? `<div class="muted">塔倒的條件：一步帶走的物種 ≥ 剩下物種的 1/4（至少 1 種）。抽的人輸。</div>`
+          : `<div class="muted">這段時間可以點物種，看看牠和其他物種的關係。</div>`);
       } else {
         el.innerHTML = `<div class="prompt">點任何一個物種，可以看牠和其他物種的關係。</div>`;
       }
@@ -152,21 +194,21 @@ const Render = (() => {
       (eats.length ? eats.map(x => chip(web, x, 'eat', alive)).join('') : '<span class="chip none">行光合作用（生產者）</span>') +
       `</div><div class="k">⚠️ 吃牠的</div><div class="chips">` +
       (by.length ? by.map(x => chip(web, x, 'eaten', alive)).join('') : '<span class="chip none">沒有天敵</span>') + `</div></div>`;
-    if (s.phase === 'play' && alive.has(id) && s.hint && !botTurn) {
+    if (s.phase === 'play' && alive.has(id) && s.hint && mine) {
       const p = Game.preview(s, id);
       h += `<div class="hint-box${p.collapsed ? ' bad' : ''}">🔍 提示：抽掉${esc(sp.name)}會帶走 <b>${p.total}</b> 種` +
         (p.total ? `（${p.dead.map(x => esc(web.name(x))).join('、')}）` : '') +
         `——${p.collapsed ? `<b>塔會倒！</b>（門檻 ${p.threshold} 種）` : `塔不會倒（門檻 ${p.threshold} 種）`}</div>`;
     }
-    if (s.phase === 'play' && alive.has(id) && botTurn) {
-      h += `<div class="actions"><span class="hint">🤖 現在是電腦的回合</span></div>`;
-    } else if (s.phase === 'play' && alive.has(id)) {
+    if (s.phase === 'play' && alive.has(id) && mine) {
       const confirm = S.confirm === id;
       h += `<div class="actions">` +
         (confirm
           ? `<button class="btn danger" data-act="remove" data-id="${id}">再按一次：確定抽掉${esc(sp.name)}</button><button class="btn" data-act="cancel">取消</button>`
           : `<button class="btn primary" data-act="remove" data-id="${id}">抽掉${esc(sp.name)}</button><span class="hint">${esc(s.players[s.current].name)} 的回合</span>`) +
         `</div>`;
+    } else if (s.phase === 'play') {
+      h += `<div class="wait-line">${turnLine(s)}</div>`;
     }
     el.innerHTML = h;
   }
@@ -181,5 +223,52 @@ const Render = (() => {
     top(); banner(); tower(); detail(); log();
   }
 
-  return { all, detail, links, goneInfo };
+  // ───── 連線大廳 ─────
+  const RULE_TEXT = r => {
+    if (!r) return '預設規則';
+    const share = { 0.2: '1/5', 0.25: '1/4', [1 / 3]: '1/3', 0.5: '1/2' };
+    const thr = r.collapseShare != null ? `帶走剩下物種的 ${share[r.collapseShare] || Math.round(r.collapseShare * 100) + '%'} 就倒` : `固定帶走 ${r.collapseAt} 種就倒`;
+    const sb = r.starveBelow;
+    const st = sb === 0 ? '食物全斷才餓死' : sb === 1 ? '少一種食物就餓死' : `食物剩不到 ${({ 0.5: '1/2', [1 / 3]: '1/3', [2 / 3]: '2/3' })[sb] || sb} 就餓死`;
+    return `${thr}；${st}；由上而下效應${r.topDown === false ? '關' : '開'}`;
+  };
+  function lobby() {
+    const L = S.mode === 'host' ? Net.publicLobby() : S.lobby;
+    top();
+    if (!L) {
+      $('lobbyCode').textContent = '…';
+      $('plist').innerHTML = '<li class="muted">連線中，請稍等……</li>';
+      $('hostCtl').classList.add('hidden');
+      $('guestWait').classList.add('hidden');
+      $('lobbyRules').textContent = '';
+      $('joinLink').textContent = '';
+      $('qr').innerHTML = ''; $('qr').dataset.code = '';
+      return;
+    }
+    $('lobbyCode').textContent = L.code || '';
+    const isHttp = location.protocol.startsWith('http');
+    const url = location.origin + location.pathname + '?room=' + L.code;
+    $('joinLink').innerHTML = isHttp ? `掃 QR Code，或打開 <a href="${esc(url)}">${esc(url)}</a>` : '把房間代碼告訴同學，在同一個網頁的「🌐 連線對戰」輸入代碼加入。';
+    const qr = $('qr');
+    if (isHttp && typeof QRCode !== 'undefined' && qr.dataset.code !== L.code) {
+      qr.innerHTML = ''; new QRCode(qr, { text: url, width: 148, height: 148 }); qr.dataset.code = L.code;
+    }
+    qr.classList.toggle('hidden', !isHttp);
+    $('pcount').textContent = `${L.players.length} / 4`;
+    $('plist').innerHTML = L.players.map((p, i) => `<li>
+      <span>${i === 0 ? '👑 ' : ''}${p.bot ? '🤖 ' : ''}${esc(p.name)}${i === S.myPid && !S.watch ? ' <b>（你）</b>' : ''}${p.bot ? ` <span class="muted">${p.bot === 'hard' ? '困難' : '簡單'}電腦</span>` : ''}</span>
+      <span>${p.bot ? '' : p.connected ? '🟢 在線' : '⚪ 離線'}${S.mode === 'host' && i > 0 ? ` <button class="btn small ghost" data-kick="${i}" title="移出">✕</button>` : ''}</span></li>`).join('');
+    $('lobbyWatchers').textContent = L.watchers ? `📺 觀戰中：${L.watchers} 台` : '';
+    const host = S.mode === 'host';
+    $('hostCtl').classList.toggle('hidden', !host);
+    $('lobbyRules').innerHTML = host ? '' : `<span class="muted">本局規則：</span>${esc(RULE_TEXT(L.rules))}${L.hint ? '；提示模式開' : ''}`;
+    $('guestWait').classList.toggle('hidden', host);
+    $('guestWait').textContent = S.watch ? '📺 觀戰中，等待房主開始遊戲……（開始後會自動切到全場畫面）' : '等待房主開始遊戲……';
+    if (host) {
+      $('btnLobbyStart').disabled = L.players.length < 2;
+      $('btnAddEasy').disabled = $('btnAddHard').disabled = L.players.length >= 4;
+    }
+  }
+
+  return { all, top, detail, links, goneInfo, lobby, RULE_TEXT };
 })();

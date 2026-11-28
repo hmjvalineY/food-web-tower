@@ -54,6 +54,8 @@
     if (!(first >= 0 && first < players.length)) throw new Error('先手玩家編號不正確');
     return {
       v: 1,
+      gid: opts.gid || (seed.toString(36) + Math.random().toString(36).slice(2, 8)),   // 每局的識別碼（連線時判斷是不是同一局）
+      paused: false,           // 老師暫停（hostCmd）
       data, rules, seed,
       hint: !!opts.hint,       // 提示模式：選物種時先顯示「抽掉會帶走誰」
       players,
@@ -67,15 +69,26 @@
     };
   }
 
-  function actor(s) { return s.phase === 'gameover' ? null : s.current; }
+  function actor(s) { return s.phase === 'gameover' || s.paused ? null : s.current; }
+
+  // 老師控制（房主或單機）：'pause' 暫停、'resume' 繼續。回傳新狀態，不修改傳入的狀態。
+  function hostCmd(s0, cmd) {
+    if (!s0 || s0.phase === 'gameover') throw new Error('遊戲已經結束');
+    const s = clone(s0);
+    if (cmd === 'pause') { if (s.paused) throw new Error('已經暫停了'); s.paused = true; }
+    else if (cmd === 'resume') { if (!s.paused) throw new Error('遊戲沒有暫停'); s.paused = false; }
+    else throw new Error('不認得的老師指令：' + cmd);
+    return s;
+  }
 
   function listActions(s, pid) {
-    if (s.phase !== 'play' || pid !== s.current) return [];
+    if (s.phase !== 'play' || s.paused || pid !== s.current) return [];
     return s.alive.map(id => ({ type: 'remove', species: id }));
   }
 
   function applyAction(s0, pid, action) {
     if (!s0 || s0.phase === 'gameover') throw new Error('遊戲已經結束');
+    if (s0.paused) throw new Error('老師暫停了遊戲，請稍等');
     if (pid !== s0.current) throw new Error(`還沒輪到你（現在輪到 ${s0.players[s0.current].name}）`);
     if (!action || action.type !== 'remove') throw new Error('不認得的動作');
     const s = clone(s0);
@@ -120,5 +133,5 @@
     return `${head}，連帶死亡 ${m.total} 種${m.collapsed ? '——塔倒了！' : ''}\n` + lines.join('\n');
   }
 
-  return { createGame, listActions, applyAction, actor, viewFor, preview, removalTable, describeMove, webOf, seededRng };
+  return { createGame, listActions, applyAction, hostCmd, actor, viewFor, preview, removalTable, describeMove, webOf, seededRng };
 });

@@ -58,7 +58,7 @@ button { font: inherit; color: inherit; }
 .players { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
 .pl-row { display: flex; gap: 8px; align-items: center; }
 .pl-row .pl-no { width: 1.6em; text-align: center; color: var(--muted); }
-.pl-row input, .setup select {
+.pl-row input, .setup select, .lobby-card select {
   font: inherit; padding: 7px 10px; border-radius: 10px; border: 2px solid #cfdcd9; background: #fff; min-width: 0;
 }
 .pl-row input { flex: 1; }
@@ -176,6 +176,61 @@ button { font: inherit; color: inherit; }
 .log { margin: 8px 0 0; padding-left: 1.4em; font-size: 14px; }
 .log li { margin-bottom: 6px; white-space: pre-wrap; }
 
+/* ───── 連線：提示列、首頁連線區、大廳、頂列 ───── */
+.netbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 60; text-align: center;
+  background: #24456e; color: #fff; padding: 6px 12px; font-size: 14px;
+}
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 70;
+  background: rgba(31, 59, 58, .92); color: #fff; padding: 10px 18px; border-radius: 12px;
+  font-size: 15px; max-width: calc(100vw - 32px); box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
+}
+.modes { display: flex; margin: 0 0 14px; }
+.net-box { border: 1px solid #dbe6e3; border-radius: 14px; padding: 10px 14px; margin: 10px 0; }
+.net-box h3 { margin: 0 0 4px; font-size: 16px; color: var(--accent); }
+.net-box p { margin: 0 0 8px; }
+#netName { font: inherit; padding: 7px 10px; border-radius: 10px; border: 2px solid #cfdcd9; width: 12em; max-width: 100%; }
+.code-input {
+  font: inherit; font-size: 22px; letter-spacing: 6px; text-transform: uppercase; text-align: center;
+  width: 5.2em; padding: 6px 8px; border-radius: 10px; border: 2px solid #cfdcd9;
+}
+.lobby-card { text-align: left; }
+.lobby-top { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.room-code { font-size: 56px; font-weight: bold; letter-spacing: 10px; color: var(--accent); line-height: 1.1; }
+.join-link { word-break: break-all; max-width: 30em; }
+.qr { background: #fff; padding: 8px; border-radius: 12px; box-shadow: var(--shadow); }
+.qr img, .qr canvas { display: block; }
+.plist { list-style: none; padding: 0; margin: 0 0 8px; }
+.plist li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px dashed #dbe6e3; }
+.lobby-rules { margin: 10px 0; font-size: 15px; }
+.guest-wait { margin: 12px 0; padding: 10px 14px; border-radius: 12px; background: #eef4fb; }
+.room-chip { font-size: 14px; background: #eef4fb; border-radius: 10px; padding: 2px 10px; white-space: nowrap; }
+.menu-wrap { position: relative; }
+.menu {
+  position: absolute; right: 0; top: 110%; z-index: 40; background: #fff; border-radius: 12px; padding: 6px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .2); display: flex; flex-direction: column; min-width: 14em;
+}
+.menu button { border: 0; background: none; text-align: left; padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 15px; }
+.menu button:hover:not(:disabled) { background: #eef3f1; }
+.menu button:disabled { color: #aab7b5; cursor: default; }
+.paused-tag, .off-tag { font-size: 13px; border-radius: 8px; padding: 0 6px; }
+.paused-tag { background: #fff3d6; color: #8a5a00; }
+.off-tag { background: #e8ecec; color: #5d6d6b; }
+.banner.pause { background: #fff3d6; color: #6b4a00; }
+.wait-line { margin-top: 4px; }
+
+/* 投影模式：字和塔放大、目前玩家加框（觀戰自動開；頂列 📺 可切換） */
+body.proj .game { max-width: 1400px; }
+body.proj .sp { width: 150px; min-height: 100px; }
+body.proj .sp .icon { font-size: 40px; }
+body.proj .sp .nm { font-size: 20px; }
+body.proj .rows { gap: 60px; }
+body.proj .tb-status { font-size: 20px; }
+body.proj .detail .prompt, body.proj .narr { font-size: 20px; }
+body.proj .narr .wave { font-size: 18px; }
+body.proj .tb-status b { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; padding: 0 4px; }
+
 /* ───── 對話框（app-dialogs.js） ───── */
 .modal {
   position: fixed; inset: 0; z-index: 50; background: rgba(20, 40, 38, .45);
@@ -290,6 +345,12 @@ button { font: inherit; color: inherit; }
   .pl-row .pl-no { width: 1.1em; }
   .pl-row input { min-width: 5em; }
   .pl-row input, .pl-row select { padding: 7px 6px; }
+  .room-code { font-size: 44px; }
+  .topbar { gap: 6px; }
+  body.proj .sp { width: calc((100vw - 16px - 20px - 18px) / 4); min-height: 70px; }
+  body.proj .sp .icon { font-size: 26px; }
+  body.proj .sp .nm { font-size: 14px; }
+  body.proj .rows { gap: 34px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

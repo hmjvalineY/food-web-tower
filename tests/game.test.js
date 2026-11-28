@@ -118,6 +118,28 @@ test('文字紀錄', () => {
   assert.ok(t.startsWith('第 2 步：小華 抽掉 小白鷺，連帶死亡 10 種——塔倒了！'), t);
   assert.ok(t.includes('  第 1 波：') && t.includes('  第 3 波：'), t);
 });
+test('每局有自己的識別碼；JSON 來回不變', () => {
+  const a = newGame(), b = newGame();
+  assert.ok(a.gid && b.gid && a.gid !== b.gid);
+  assert.strictEqual(G.applyAction(a, 0, R('snail')).gid, a.gid);
+  assert.strictEqual(newGame(null, { gid: 'x1' }).gid, 'x1');
+});
+test('老師暫停：不能抽、輪到誰變成 null；繼續後恢復', () => {
+  const s = newGame();
+  const p = G.hostCmd(s, 'pause');
+  assert.strictEqual(s.paused, false, '原本的狀態不變');
+  assert.strictEqual(p.paused, true);
+  assert.strictEqual(G.actor(p), null);
+  assert.deepStrictEqual(G.listActions(p, 0), []);
+  assert.throws(() => G.applyAction(p, 0, R('snail')), /暫停/);
+  assert.throws(() => G.hostCmd(p, 'pause'), /已經暫停/);
+  const r = G.hostCmd(p, 'resume');
+  assert.strictEqual(G.actor(r), 0);
+  assert.strictEqual(G.applyAction(r, 0, R('snail')).turn, 2);
+  assert.throws(() => G.hostCmd(r, 'resume'), /沒有暫停/);
+  assert.throws(() => G.hostCmd(r, 'xx'), /不認得/);
+  assert.throws(() => G.hostCmd(G.applyAction(s, 0, R('phyto')), 'pause'), /結束/);
+});
 test('食物網資料被複製進狀態，改原始資料不影響進行中的遊戲', () => {
   const data = JSON.parse(JSON.stringify(POND));
   const s = G.createGame(['a', 'b'], { data, first: 0 });
