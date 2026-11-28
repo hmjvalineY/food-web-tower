@@ -13,19 +13,58 @@
 
 <!-- 首頁 -->
 <section id="home" class="wrap home">
-  <div class="logo">🌿🐸🐟</div>
+  <div class="logo emoji">🌿🐸🐟</div>
   <h1>食物網疊疊樂</h1>
   <div class="sub">抽掉一個物種，看整個生態系會不會垮</div>
   <div class="card">
     <p>畫面上是一座由物種疊成的塔，連線是真實的食性關係。<br>
     輪流抽掉一個物種，系統會算出誰跟著餓死、誰失控。<br>
     <b>讓塔倒的那一步，就是關鍵物種。</b></p>
-    <p class="muted">桃園埤塘 · 12 種物種 · 製作中</p>
+    <div class="names" id="names">
+      <input id="name0" maxlength="10" placeholder="玩家 1" value="小明">
+      <input id="name1" maxlength="10" placeholder="玩家 2" value="小華">
+    </div>
+    <button id="btnStart" class="btn primary">開始（同一台裝置輪流）</button>
+    <p class="muted">桃園埤塘 · 12 種物種 · 製作中（物種資料為草案）</p>
   </div>
+</section>
+
+<!-- 遊戲 -->
+<section id="game" class="game hidden">
+  <header class="topbar">
+    <div class="tb-title">食物網疊疊樂 <span id="tbWeb" class="muted"></span></div>
+    <div id="tbStatus" class="tb-status"></div>
+    <button id="btnHome" class="btn small ghost" title="回首頁">🏠</button>
+  </header>
+
+  <div id="banner" class="banner hidden"></div>
+
+  <div class="tower-wrap">
+    <div id="tower" class="tower">
+      <svg id="links" class="links" aria-hidden="true"></svg>
+      <div id="rows" class="rows"></div>
+    </div>
+    <div class="legend">
+      <span><i class="lg lg-eat"></i>牠吃的</span>
+      <span><i class="lg lg-eaten"></i>吃牠的</span>
+      <span>箭頭：食物 → 吃牠的物種</span>
+    </div>
+  </div>
+
+  <div id="detail" class="detail card"></div>
+
+  <details id="logBox" class="logbox card">
+    <summary>📜 遊戲紀錄</summary>
+    <ol id="log" class="log"></ol>
+  </details>
 </section>
 
 <script src="data/pond-taoyuan.js"></script>
 <script src="web.js"></script>
 <script src="game.js"></script>
+<script src="bot.js"></script>
+<script src="app-core.js"></script>
+<script src="app-render.js"></script>
+<script src="app-main.js"></script>
 </body>
 </html>

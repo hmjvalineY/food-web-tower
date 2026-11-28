@@ -5,7 +5,17 @@
   --muted: #5d7775;
   --card: #ffffff;
   --accent: #2f6f7d;
+  --danger: #c4452f;
+  --eat: #2e9e5b;      /* 牠吃的（綠） */
+  --eaten: #d0483a;    /* 吃牠的（紅） */
+  --link: #6f8b88;
   --shadow: 0 2px 0 rgba(0, 0, 0, .08), 0 8px 24px rgba(31, 59, 58, .12);
+  /* 營養階層顏色：生產者綠 → 初級黃 → 次級橘 → 頂端藍 */
+  --lv1: #cfe8b8; --lv1b: #6aa84f;
+  --lv2: #f6e7a6; --lv2b: #c9a227;
+  --lv3: #f7cfa8; --lv3b: #d9822b;
+  --lv4: #c9dcf2; --lv4b: #4a7fbf;
+  --lv5: #e2cdf0; --lv5b: #8a5cb8;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -14,15 +24,12 @@ body {
   color: var(--ink);
   font-family: 'Huninn', 'Microsoft JhengHei', 'PingFang TC', sans-serif;
   line-height: 1.6;
+  -webkit-tap-highlight-color: transparent;
 }
+/* emoji 用系統彩色字型，避免被粉圓的單色字形蓋掉 */
+.emoji, .icon { font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; }
 .hidden { display: none !important; }
 .wrap { max-width: 720px; margin: 0 auto; padding: 24px 16px; }
-
-/* 首頁 */
-.home { text-align: center; }
-.home .logo { font-size: 56px; letter-spacing: 8px; }
-.home h1 { margin: 8px 0 4px; font-size: 36px; color: var(--accent); }
-.home .sub { color: var(--muted); margin-bottom: 20px; }
 .card {
   background: var(--card);
   border-radius: 16px;
@@ -30,3 +37,136 @@ body {
   box-shadow: var(--shadow);
 }
 .muted { color: var(--muted); font-size: 14px; }
+button { font: inherit; color: inherit; }
+.btn {
+  border: 0; border-radius: 12px; padding: 10px 18px; cursor: pointer;
+  background: #dfe9e6; box-shadow: 0 2px 0 rgba(0, 0, 0, .12);
+}
+.btn:active { transform: translateY(1px); box-shadow: none; }
+.btn.primary { background: var(--accent); color: #fff; }
+.btn.danger { background: var(--danger); color: #fff; }
+.btn.ghost { background: transparent; box-shadow: none; }
+.btn.small { padding: 4px 10px; }
+
+/* 首頁 */
+.home { text-align: center; }
+.home .logo { font-size: 56px; letter-spacing: 8px; }
+.home h1 { margin: 8px 0 4px; font-size: 36px; color: var(--accent); }
+.home .sub { color: var(--muted); margin-bottom: 20px; }
+.names { display: flex; gap: 8px; justify-content: center; margin: 12px 0; flex-wrap: wrap; }
+.names input {
+  font: inherit; width: 140px; padding: 8px 12px; border-radius: 10px;
+  border: 2px solid #cfdcd9; text-align: center;
+}
+
+/* 遊戲畫面 */
+.game { max-width: 960px; margin: 0 auto; padding: 0 12px 24px; }
+.topbar {
+  display: flex; align-items: center; gap: 12px; padding: 10px 4px; flex-wrap: wrap;
+}
+.tb-title { font-weight: bold; color: var(--accent); }
+.tb-status { flex: 1; text-align: right; font-size: 15px; }
+.tb-status b { color: var(--accent); }
+.tb-status .thr { display: inline-block; background: #fff3d6; border-radius: 8px; padding: 0 8px; margin-left: 6px; }
+
+.banner {
+  border-radius: 14px; padding: 12px 16px; margin: 4px 0 10px; text-align: center;
+  background: #fde3dc; color: #7a2414; font-size: 18px; box-shadow: var(--shadow);
+}
+.banner.draw { background: #e6eef7; color: #24456e; }
+
+/* 塔 */
+.tower-wrap { background: linear-gradient(#f3f8f6, #dfece7); border-radius: 20px; padding: 14px 10px 10px; box-shadow: inset 0 0 0 2px #d2e2dd; }
+.tower { position: relative; }
+.links { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.rows { position: relative; display: flex; flex-direction: column; gap: 44px; }
+.row { display: flex; justify-content: center; gap: 12px; }
+.sp {
+  position: relative; width: 116px; min-height: 76px; padding: 8px 6px 6px;
+  border: 2px solid transparent; border-radius: 14px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, .15), 0 6px 14px rgba(31, 59, 58, .12);
+  transition: transform .15s, opacity .2s, box-shadow .15s;
+}
+.sp .icon { font-size: 28px; line-height: 1.1; }
+.sp .nm { font-size: 15px; line-height: 1.2; white-space: nowrap; }
+.sp.lv1 { background: var(--lv1); border-color: var(--lv1b); }
+.sp.lv2 { background: var(--lv2); border-color: var(--lv2b); }
+.sp.lv3 { background: var(--lv3); border-color: var(--lv3b); }
+.sp.lv4 { background: var(--lv4); border-color: var(--lv4b); }
+.sp.lv5 { background: var(--lv5); border-color: var(--lv5b); }
+.sp:hover { transform: translateY(-2px); }
+.sp.sel { outline: 4px solid var(--accent); outline-offset: 2px; transform: translateY(-3px); }
+.sp.related-eat { box-shadow: 0 0 0 4px var(--eat), 0 6px 14px rgba(31, 59, 58, .12); }
+.sp.related-eaten { box-shadow: 0 0 0 4px var(--eaten), 0 6px 14px rgba(31, 59, 58, .12); }
+/* 淡化時方塊本身保持不透明，後面的連線才不會透出來 */
+.sp.faded { filter: grayscale(.75); box-shadow: none; }
+.sp.faded > * { opacity: .45; }
+.sp .tag {
+  position: absolute; top: -9px; right: -6px; font-size: 11px; line-height: 1; padding: 3px 6px;
+  border-radius: 8px; background: #fff; border: 1px solid #c99; color: #a33;
+}
+.sp .boom { position: absolute; top: -10px; left: -6px; font-size: 18px; }
+.sp.booming { animation: boom 1.2s ease-in-out infinite; }
+@keyframes boom { 50% { box-shadow: 0 0 0 5px rgba(232, 80, 40, .55), 0 0 22px rgba(232, 80, 40, .6); } }
+/* 空位：被抽掉或滅絕 */
+.sp.gone {
+  background: repeating-linear-gradient(-45deg, #eef3f1 0 8px, #e3ebe8 8px 16px);
+  border: 2px dashed #b5c6c2; box-shadow: none; color: #93a6a2;
+}
+.sp.gone .icon { filter: grayscale(1); opacity: .45; }
+.sp.gone .why { font-size: 11px; }
+
+/* 連線 */
+.lk { fill: none; stroke: var(--link); stroke-width: 1.6; opacity: .45; }
+.lk.eat { stroke: var(--eat); stroke-width: 3; opacity: .95; }
+.lk.eaten { stroke: var(--eaten); stroke-width: 3; opacity: .95; }
+.lk.dim { opacity: .08; }
+.legend { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-top: 10px; }
+.lg { display: inline-block; width: 18px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+.lg-eat { background: var(--eat); }
+.lg-eaten { background: var(--eaten); }
+
+/* 說明區 */
+.detail { margin-top: 12px; }
+.detail .prompt { font-size: 17px; }
+.detail .sp-head { display: flex; align-items: center; gap: 10px; }
+.detail .sp-head .icon { font-size: 36px; }
+.detail .sp-head h2 { margin: 0; font-size: 22px; }
+.detail .sci { color: var(--muted); font-size: 13px; font-style: italic; }
+.detail .badge { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 8px; margin-left: 4px; vertical-align: middle; }
+.badge.lvl { background: #e6efe9; color: #3c6250; }
+.badge.alien { background: #fde3dc; color: #a33; }
+.badge.dead { background: #e8ecec; color: #5d6d6b; }
+.detail .note { margin: 8px 0; }
+.rel { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: start; margin: 8px 0 12px; }
+.rel .k { font-size: 14px; color: var(--muted); white-space: nowrap; padding-top: 3px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 14px; border-radius: 10px; padding: 2px 10px; border: 2px solid; background: #fff; cursor: pointer; }
+.chip.eat { border-color: var(--eat); }
+.chip.eaten { border-color: var(--eaten); }
+.chip.gone { opacity: .5; text-decoration: line-through; }
+.chip.none { border-color: #ccd; color: var(--muted); cursor: default; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.actions .hint { font-size: 14px; color: var(--muted); }
+
+/* 紀錄 */
+.logbox { margin-top: 12px; padding: 10px 16px; }
+.logbox summary { cursor: pointer; }
+.log { margin: 8px 0 0; padding-left: 1.4em; font-size: 14px; }
+.log li { margin-bottom: 6px; white-space: pre-wrap; }
+
+/* 手機 */
+@media (max-width: 560px) {
+  .game { padding: 0 8px 16px; }
+  .rows { gap: 34px; }
+  .row { gap: 6px; }
+  .sp { width: calc((100vw - 16px - 20px - 18px) / 4); min-height: 64px; padding: 6px 2px 4px; border-radius: 12px; }
+  .sp .icon { font-size: 22px; }
+  .sp .nm { font-size: 13px; }
+  .tb-status { text-align: left; flex-basis: 100%; order: 3; }
+  .detail { padding: 12px 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp, .sp.booming { transition: none; animation: none; }
+}

@@ -15,6 +15,9 @@
 │  ├─ web.js                 連鎖滅絕引擎（瀏覽器與 Node 共用）
 │  ├─ game.js                遊戲流程：輪流、塔倒、勝負（狀態全是 JSON）
 │  ├─ bot.js                 電腦玩家（簡單／困難＝完整解出賽局）
+│  ├─ app-core.js            單機流程與畫面狀態（送出動作、選取、確認）
+│  ├─ app-render.js          畫面：頂列、塔、食性連線（SVG）、說明區、紀錄
+│  ├─ app-main.js            首頁按鈕與事件綁定（最後載入）
 │  ├─ web.config             IIS 設定
 │  └─ lib/fonts/             粉圓字型（SIL OFL）
 ├─ tests/                 自動測試（全部無視窗），說明見 tests/README.md
