@@ -14,6 +14,7 @@
 │  ├─ data/pond-taoyuan.js   桃園埤塘 12 種（草案，待審）
 │  ├─ web.js                 連鎖滅絕引擎（瀏覽器與 Node 共用）
 │  ├─ game.js                遊戲流程：輪流、塔倒、勝負（狀態全是 JSON）
+│  ├─ bot.js                 電腦玩家（簡單／困難＝完整解出賽局）
 │  ├─ web.config             IIS 設定
 │  └─ lib/fonts/             粉圓字型（SIL OFL）
 ├─ tests/                 自動測試（全部無視窗），說明見 tests/README.md
