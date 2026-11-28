@@ -45,7 +45,32 @@
       '這座埤塘有三種外來種：吳郭魚、大肚魚、福壽螺。如果當初沒有引進吳郭魚，這座塔會更穩還是更不穩？為什麼？',
       '把設定裡的「由上而下效應」關掉再玩一次。只算餓死的話，塔還容易倒嗎？這說明了什麼？',
     ],
-    // 每條連線的出處：refs['kingfisher>gambusia'] = '…'（T1 查證後填入）
-    refs: {},
+    // 每條連線的出處（詳見 資料審核/埤塘物種審核表.md）
+    //   'A>B' ＝ A 吃 B；level：ok 充分／partial 部分／todo 待補
+    refs: {
+      'daphnia>phyto': { level: 'ok', src: '生態學報；Portland State 湖沼學講義', url: 'https://www.ecologica.cn/stxb/article/pdf/020510' },
+      'larva>phyto': { level: 'ok', src: 'J. Med. Entomol. 41(5)（主食其實是細菌與碎屑）', url: 'https://doi.org/10.1603/0022-2585-41.5.853' },
+      'tadpole>phyto': { level: 'partial', src: 'Herpetologica 72(2)（非澤蛙研究）', url: 'https://doi.org/10.1655/HERPETOLOGICA-D-15-00051' },
+      'tadpole>peri': { level: 'partial', src: 'Herpetologica 72(2)（非澤蛙研究）', url: 'https://doi.org/10.1655/HERPETOLOGICA-D-15-00051' },
+      'snail>hornwort': { level: 'ok', src: '農業部：福壽螺啃食水生植物', url: 'https://www.moa.gov.tw/ws.php?id=3939' },
+      'snail>peri': { level: 'todo', src: '待補文獻', url: '' },
+      'tilapia>phyto': { level: 'ok', src: 'FishBase：Oreochromis niloticus', url: 'https://www.fishbase.se/summary/2' },
+      'tilapia>peri': { level: 'ok', src: 'FAO：尼羅吳郭魚以刮食附著藻為主', url: 'https://www.fao.org/fishery/docs/CDrom/aquaculture/I1129m/file/en/en_niletilapia.htm' },
+      'tilapia>hornwort': { level: 'partial', src: 'FishBase、農業部（水生植物是次要食物）', url: 'https://www.moa.gov.tw/ws.php?id=2613' },
+      'tilapia>daphnia': { level: 'partial', src: 'Lake Shala 研究（雨季、依體型而變）', url: 'https://doaj.org/article/8689aac33dea42bda48a039f5b9dedec' },
+      'tilapia>larva': { level: 'ok', src: 'FishBase：昆蟲幼蟲有一定重要性', url: 'https://www.fishbase.se/summary/2' },
+      'gambusia>larva': { level: 'ok', src: '科技新報；TaiEOL', url: 'https://taieol.tw/pages/53983/media' },
+      'gambusia>daphnia': { level: 'todo', src: '待補文獻', url: '' },
+      'nymph>larva': { level: 'ok', src: '科普與學術文章', url: 'https://www.sciengine.com/doi/pdfView/C8D77C48D6AA4582A0FE4F44B8A7598C' },
+      'nymph>tadpole': { level: 'ok', src: '科普與學術文章', url: 'https://www.sciengine.com/doi/pdfView/C8D77C48D6AA4582A0FE4F44B8A7598C' },
+      'nymph>daphnia': { level: 'partial', src: '緬因州環保局：小齡水蠆以浮游動物為主', url: 'https://www1.maine.gov/dep/water/monitoring/biomonitoring/sampling/bugs/dragonsanddamsels.html' },
+      'kingfisher>gambusia': { level: 'ok', src: 'Animal Diversity Web；日本國立科學博物館', url: 'https://animaldiversity.org/accounts/Alcedo_atthis/' },
+      'kingfisher>tilapia': { level: 'ok', src: 'Animal Diversity Web（小型魚類）', url: 'https://animaldiversity.org/accounts/Alcedo_atthis/' },
+      'kingfisher>tadpole': { level: 'partial', src: '只有圖說，待補文獻', url: 'https://wikiwand.com/simple/Alcedo_atthis' },
+      'egret>tilapia': { level: 'ok', src: 'Ornithological Science 15:55', url: 'https://doi.org/10.2326/osj.15.55' },
+      'egret>gambusia': { level: 'ok', src: 'Ornithological Science 15:55', url: 'https://doi.org/10.2326/osj.15.55' },
+      'egret>tadpole': { level: 'ok', src: '稻田鷺科捕食蛙類與蝌蚪研究', url: 'https://core.ac.uk/download/33519992.pdf' },
+      'egret>nymph': { level: 'ok', src: 'Ornithological Science 15:55（蜻蛉目幼蟲）', url: 'https://doi.org/10.2326/osj.15.55' },
+    },
   };
 })(typeof window !== 'undefined' ? window : globalThis);
