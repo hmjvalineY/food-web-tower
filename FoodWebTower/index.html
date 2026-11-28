@@ -20,12 +20,49 @@
     <p>畫面上是一座由物種疊成的塔，連線是真實的食性關係。<br>
     輪流抽掉一個物種，系統會算出誰跟著餓死、誰失控。<br>
     <b>讓塔倒的那一步，就是關鍵物種。</b></p>
-    <div class="names" id="names">
-      <input id="name0" maxlength="10" placeholder="玩家 1" value="小明">
-      <input id="name1" maxlength="10" placeholder="玩家 2" value="小華">
+  </div>
+
+  <div class="card setup">
+    <h2 class="setup-h">👥 玩家（同一台裝置輪流）</h2>
+    <div id="players" class="players"></div>
+    <button id="btnAddPlayer" class="btn small">＋ 加一位</button>
+
+    <details id="settingsBox" class="settings">
+      <summary>⚙️ 設定</summary>
+      <label class="set-row"><span>塔倒門檻</span>
+        <select id="setCollapse">
+          <option value="s0.2">帶走剩下物種的 1/5 以上</option>
+          <option value="s0.25" selected>帶走剩下物種的 1/4 以上（預設）</option>
+          <option value="s0.3333333333333333">帶走剩下物種的 1/3 以上</option>
+          <option value="s0.5">帶走剩下物種的 1/2 以上</option>
+          <option value="a2">固定：帶走 2 種以上（約一半平手）</option>
+          <option value="a3">固定：帶走 3 種以上（約一半平手）</option>
+          <option value="a4">固定：帶走 4 種以上（大多平手）</option>
+        </select></label>
+      <label class="set-row"><span>餓死線</span>
+        <select id="setStarve">
+          <option value="0">食物全斷才餓死</option>
+          <option value="0.3333333333333333">食物剩不到 1/3 就餓死</option>
+          <option value="0.5" selected>食物剩不到 1/2 就餓死（預設）</option>
+          <option value="0.6666666666666666">食物剩不到 2/3 就餓死</option>
+          <option value="1">少一種食物就餓死</option>
+        </select></label>
+      <label class="set-row check"><input type="checkbox" id="setTopDown" checked><span>由上而下效應（天敵全部消失 → 失控爆量、吃光生產者）</span></label>
+      <label class="set-row check"><input type="checkbox" id="setHint"><span>提示模式：選物種時先顯示「抽掉會帶走誰」（練習用）</span></label>
+      <label class="set-row"><span>動畫</span>
+        <select id="setFx">
+          <option value="auto" selected>跟著系統設定</option>
+          <option value="on">開</option>
+          <option value="off">關（直接顯示結果）</option>
+        </select></label>
+      <button id="btnResetSettings" class="btn small ghost">恢復預設值</button>
+    </details>
+
+    <div class="start-row">
+      <button id="btnStart" class="btn primary big">▶ 開始</button>
+      <button id="btnResume" class="btn hidden">↩ 繼續上一局</button>
     </div>
-    <button id="btnStart" class="btn primary">開始（同一台裝置輪流）</button>
-    <p class="muted">桃園埤塘 · 12 種物種 · 製作中（物種資料為草案）</p>
+    <p class="muted">桃園埤塘 · 12 種物種（物種資料為草案，待審）</p>
   </div>
 </section>
 

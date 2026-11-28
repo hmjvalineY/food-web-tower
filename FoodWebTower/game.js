@@ -34,7 +34,7 @@
   }
 
   // names：玩家名字陣列，或 { name, bot } 物件陣列（bot：'easy'／'hard'，人類為 null）
-  // opts：{ data（食物網資料，必填）, rules, seed, first（指定先手） }
+  // opts：{ data（食物網資料，必填）, rules, seed, first（指定先手）, hint（提示模式） }
   function createGame(names, opts) {
     opts = opts || {};
     if (!Array.isArray(names) || names.length < 1 || names.length > 6) throw new Error('玩家人數要在 1～6 人之間');
@@ -55,6 +55,7 @@
     return {
       v: 1,
       data, rules, seed,
+      hint: !!opts.hint,       // 提示模式：選物種時先顯示「抽掉會帶走誰」
       players,
       first, current: first,
       turn: 1,                 // 第幾步（每抽一個物種 +1）

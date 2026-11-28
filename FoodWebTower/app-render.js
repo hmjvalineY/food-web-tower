@@ -12,6 +12,7 @@ const Render = (() => {
     }
     return info;
   }
+  const pname = p => esc(p.name) + (p.bot ? ' 🤖' : '');
   const goneShort = g => g.how === 'removed' ? `第 ${g.turn} 步被抽掉` : g.how === 'starve' ? `第 ${g.turn} 步餓死` : `第 ${g.turn} 步被吃光`;
 
   function top() {
@@ -19,8 +20,8 @@ const Render = (() => {
     $('tbWeb').textContent = '· ' + web.title + (web.draft ? '（草案）' : '');
     if (s.phase === 'play') {
       const thr = FW.collapseThreshold(s.rules, s.alive.length - 1);
-      $('tbStatus').innerHTML = `第 ${s.turn} 步 · 輪到 <b>${esc(s.players[s.current].name)}</b> · 剩 ${s.alive.length} 種` +
-        `<span class="thr">這一步帶走 ${thr} 種就會倒</span>`;
+      $('tbStatus').innerHTML = `第 ${s.turn} 步 · 輪到 <b>${pname(s.players[s.current])}</b> · 剩 ${s.alive.length} 種` +
+        `<span class="thr">這一步帶走 ${thr} 種就會倒</span>` + (s.hint ? ' <span class="muted">🔍 提示模式</span>' : '');
     } else {
       $('tbStatus').innerHTML = `遊戲結束 · 共 ${s.history.length} 步`;
     }
@@ -126,8 +127,12 @@ const Render = (() => {
   function detail() {
     const s = S.state, web = Game.webOf(s), alive = new Set(s.alive), el = $('detail');
     const id = S.selected;
+    const botTurn = s.phase === 'play' && !!s.players[s.current].bot;
     if (!id) {
-      if (s.phase === 'play') {
+      if (botTurn) {
+        el.innerHTML = `<div class="prompt bot-think">🤖 <b>${esc(s.players[s.current].name)}</b>（電腦${s.players[s.current].bot === 'hard' ? '・困難' : '・簡單'}）思考中<span class="dots"></span></div>` +
+          `<div class="muted">這段時間可以點物種，看看牠和其他物種的關係。</div>`;
+      } else if (s.phase === 'play') {
         el.innerHTML = `<div class="prompt">輪到 <b>${esc(s.players[s.current].name)}</b>：點一個物種，看看牠吃誰、被誰吃，再決定要抽掉誰。</div>` +
           `<div class="muted">塔倒的條件：一步帶走的物種 ≥ 剩下物種的 1/4（至少 1 種）。抽的人輸。</div>`;
       } else {
@@ -147,7 +152,15 @@ const Render = (() => {
       (eats.length ? eats.map(x => chip(web, x, 'eat', alive)).join('') : '<span class="chip none">行光合作用（生產者）</span>') +
       `</div><div class="k">⚠️ 吃牠的</div><div class="chips">` +
       (by.length ? by.map(x => chip(web, x, 'eaten', alive)).join('') : '<span class="chip none">沒有天敵</span>') + `</div></div>`;
-    if (s.phase === 'play' && alive.has(id)) {
+    if (s.phase === 'play' && alive.has(id) && s.hint && !botTurn) {
+      const p = Game.preview(s, id);
+      h += `<div class="hint-box${p.collapsed ? ' bad' : ''}">🔍 提示：抽掉${esc(sp.name)}會帶走 <b>${p.total}</b> 種` +
+        (p.total ? `（${p.dead.map(x => esc(web.name(x))).join('、')}）` : '') +
+        `——${p.collapsed ? `<b>塔會倒！</b>（門檻 ${p.threshold} 種）` : `塔不會倒（門檻 ${p.threshold} 種）`}</div>`;
+    }
+    if (s.phase === 'play' && alive.has(id) && botTurn) {
+      h += `<div class="actions"><span class="hint">🤖 現在是電腦的回合</span></div>`;
+    } else if (s.phase === 'play' && alive.has(id)) {
       const confirm = S.confirm === id;
       h += `<div class="actions">` +
         (confirm

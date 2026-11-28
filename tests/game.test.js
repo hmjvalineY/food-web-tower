@@ -18,6 +18,8 @@ test('開局：12 種都活著、輪到先手、沒有紀錄', () => {
   assert.strictEqual(G.actor(s), 0);
   assert.strictEqual(s.phase, 'play'); assert.deepStrictEqual(s.history, []);
   assert.deepStrictEqual(s.booming, []);
+  assert.strictEqual(s.hint, false);
+  assert.strictEqual(newGame(null, { hint: true }).hint, true);
   assert.strictEqual(G.listActions(s, 0).length, 12);
   assert.strictEqual(G.listActions(s, 1).length, 0);
 });

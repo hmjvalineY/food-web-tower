@@ -140,7 +140,7 @@ const Dialogs = (() => {
     if (act === 'close') close();
     else if (act === 'lab') lab('exp');
     else if (act === 'keystone') keystone();
-    else if (act === 'again') { close(); localStart(S.state.players.map(p => ({ name: p.name, bot: p.bot })), { rules: S.state.rules }); }
+    else if (act === 'again') { close(); localStart(S.state.players.map(p => ({ name: p.name, bot: p.bot })), { rules: S.state.rules, hint: S.state.hint }); }
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) close(); });
 

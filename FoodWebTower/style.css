@@ -53,11 +53,31 @@ button { font: inherit; color: inherit; }
 .home .logo { font-size: 56px; letter-spacing: 8px; }
 .home h1 { margin: 8px 0 4px; font-size: 36px; color: var(--accent); }
 .home .sub { color: var(--muted); margin-bottom: 20px; }
-.names { display: flex; gap: 8px; justify-content: center; margin: 12px 0; flex-wrap: wrap; }
-.names input {
-  font: inherit; width: 140px; padding: 8px 12px; border-radius: 10px;
-  border: 2px solid #cfdcd9; text-align: center;
+.setup { margin-top: 16px; text-align: left; }
+.setup-h { font-size: 18px; margin: 0 0 10px; color: var(--accent); }
+.players { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.pl-row { display: flex; gap: 8px; align-items: center; }
+.pl-row .pl-no { width: 1.6em; text-align: center; color: var(--muted); }
+.pl-row input, .setup select {
+  font: inherit; padding: 7px 10px; border-radius: 10px; border: 2px solid #cfdcd9; background: #fff; min-width: 0;
 }
+.pl-row input { flex: 1; }
+.pl-row select { flex: 0 0 auto; }
+.pl-row .pl-del { flex: 0 0 auto; }
+.settings { margin: 14px 0 4px; border-top: 1px dashed #cfdcd9; padding-top: 10px; }
+.settings summary { cursor: pointer; font-size: 16px; }
+.set-row { display: flex; align-items: center; gap: 10px; margin: 10px 0; flex-wrap: wrap; }
+.set-row > span:first-child { min-width: 5em; color: var(--muted); }
+.set-row.check { align-items: flex-start; flex-wrap: nowrap; }
+.set-row.check input { margin-top: 6px; width: 18px; height: 18px; flex: 0 0 auto; }
+.set-row.check span { color: var(--ink); }
+.start-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+.btn.big { font-size: 20px; padding: 12px 28px; }
+.hint-box { margin: 4px 0 12px; padding: 8px 12px; border-radius: 10px; background: #eef4fb; border: 1px dashed #8fb0d6; font-size: 15px; }
+.hint-box.bad { background: #fdeee9; border-color: #e3a090; }
+.bot-think { font-size: 17px; }
+.bot-think .dots::after { content: '…'; animation: dots 1s steps(3) infinite; }
+@keyframes dots { 0% { content: '．'; } 33% { content: '．．'; } 66% { content: '．．．'; } }
 
 /* 遊戲畫面 */
 .game { max-width: 960px; margin: 0 auto; padding: 0 12px 24px; }
@@ -265,6 +285,11 @@ button { font: inherit; color: inherit; }
   .bar-row { grid-template-columns: 5.9em 1fr 6.4em; gap: 6px; padding: 2px 2px; }
   .seg { display: flex; }
   .tab { padding: 8px 8px; font-size: 14px; }
+  .setup.card { padding: 14px 12px; }
+  .pl-row { gap: 6px; }
+  .pl-row .pl-no { width: 1.1em; }
+  .pl-row input { min-width: 5em; }
+  .pl-row input, .pl-row select { padding: 7px 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
