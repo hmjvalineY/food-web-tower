@@ -9,6 +9,7 @@
  *   由下而上：消費者存活的食物數 ÷ 原本食物數 < starveBelow → 餓死；食物全斷一定餓死。
  *   由上而下：原本有天敵、現在天敵全部消失的物種會爆量，把它吃的「生產者」全部吃光。
  *   每一波都依這一波開始時的狀態同時判定，判定完才一起移除，所以結果與計算順序無關。
+ *   塔倒：一步連帶死亡 ≥ 剩下物種的 1/4（至少 1 種），見 collapseThreshold。
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -16,18 +17,36 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
+  // 塔倒條件（二選一）：
+  //   collapseShare：一步連帶死亡 ≥「抽掉之後剩下物種數 × 這個比例」（無條件進位、至少 1 種）→ 塔倒
+  //                  預設 1/4：剩 11 種要死 3 種、剩 6 種死 2 種、剩 4 種以下死 1 種就倒
+  //   collapseAt：   固定數量（只給 collapseAt、沒給 collapseShare 時使用）
+  // 連帶死亡都不含玩家抽掉的那一種。
   const DEFAULT_RULES = Object.freeze({
-    collapseAt: 3,     // 一步連帶死亡（不含抽掉的那一種）≥ 這個數字 → 塔倒
+    collapseShare: 0.25,
+    collapseAt: null,
     starveBelow: 0.5,  // 食物剩不到原本的這個比例就餓死；0 ＝ 只有食物全斷才餓死
     topDown: true,     // 由上而下（失控爆量吃光生產者）
   });
   const EPS = 1e-9;
 
   function rulesOf(r) {
-    const out = Object.assign({}, DEFAULT_RULES, r || {});
-    if (!(out.collapseAt >= 1)) throw new Error('rules.collapseAt 必須 ≥ 1');
+    r = r || {};
+    const out = Object.assign({}, DEFAULT_RULES, r);
+    if (r.collapseAt != null && r.collapseShare == null) out.collapseShare = null;   // 指定固定數量
+    if (out.collapseShare != null) {
+      if (!(out.collapseShare > 0 && out.collapseShare <= 1)) throw new Error('rules.collapseShare 必須在 0～1 之間（不含 0）');
+      out.collapseAt = null;
+    } else if (!(out.collapseAt >= 1)) throw new Error('rules.collapseAt 必須 ≥ 1');
     if (!(out.starveBelow >= 0 && out.starveBelow <= 1)) throw new Error('rules.starveBelow 必須在 0～1 之間');
     return out;
+  }
+
+  // 抽掉之後剩下 n 種時，這一步要帶走幾種才會倒
+  function collapseThreshold(rules, n) {
+    rules = rulesOf(rules);
+    if (rules.collapseShare == null) return rules.collapseAt;
+    return Math.max(1, Math.ceil(n * rules.collapseShare - EPS));
   }
 
   // ───────────────────────── 建立食物網 ─────────────────────────
@@ -113,15 +132,17 @@
   }
 
   // ───────────────────────── 連鎖滅絕 ─────────────────────────
-  // 回傳 { removed, waves: [{ booming, deaths }], dead: [id…], total, collapsed, alive: [id…], booming: [id…] }
+  // 回傳 { removed, waves: [{ booming, deaths }], dead: [id…], total, threshold, collapsed, alive: [id…], booming: [id…] }
   //   waves 只收有死亡的波次；每一波的 booming 是造成這一波「被吃光」時正在爆量的物種
-  //   total ＝ 連帶死亡數（不含 removed）；booming ＝ 連鎖結束後仍在爆量的物種（畫面發紅光用）
+  //   total ＝ 連帶死亡數（不含 removed）；threshold ＝ 這一步要帶走幾種才會倒
+  //   booming ＝ 連鎖結束後仍在爆量的物種（畫面發紅光用）
   function cascade(web, alive, removedId, rules) {
     rules = rulesOf(rules);
     const s = toSet(web, alive);
     if (!web.byId[removedId]) throw new Error(`沒有這個物種：${removedId}`);
     if (!s.has(removedId)) throw new Error(`${web.name(removedId)} 已經不在了，不能再抽`);
     s.delete(removedId);
+    const threshold = collapseThreshold(rules, s.size);
     const waves = [], dead = [];
     for (let guard = 0; guard <= web.ids.length; guard++) {
       const w = judgeWave(web, s, rules);
@@ -130,8 +151,8 @@
       waves.push({ booming: w.deaths.some(d => d.cause === 'overgrazed') ? w.booming : [], deaths: w.deaths });
     }
     return {
-      removed: removedId, waves, dead, total: dead.length,
-      collapsed: dead.length >= rules.collapseAt,
+      removed: removedId, waves, dead, total: dead.length, threshold,
+      collapsed: dead.length >= threshold,
       alive: ordered(web, s), booming: boomingOf(web, s, rules),
     };
   }
@@ -155,5 +176,5 @@
     return `${web.name(d.id)}：被失控爆量的${d.by.map(web.name).join('、')}吃光`;
   }
 
-  return { DEFAULT_RULES, rulesOf, buildWeb, boomingOf, cascade, removalTable, describeDeath };
+  return { DEFAULT_RULES, rulesOf, collapseThreshold, buildWeb, boomingOf, cascade, removalTable, describeDeath };
 });

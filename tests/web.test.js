@@ -174,7 +174,30 @@ test('不合法的抽法與資料會丟出明確錯誤', () => {
 });
 
 // ───────── 塔倒門檻 ─────────
-test('塔倒門檻：連帶死亡 ≥ collapseAt 才倒，抽掉的那一種不算', () => {
+test('比例門檻（預設 1/4）：剩 11 種要 3、剩 6 種要 2、剩 4 種以下要 1', () => {
+  const t = n => FW.collapseThreshold(null, n);
+  assert.deepStrictEqual([11, 8, 7, 6, 5, 4, 3, 1, 0].map(t), [3, 2, 2, 2, 2, 1, 1, 1, 1]);
+  assert.strictEqual(FW.collapseThreshold({ collapseShare: 1 / 3 }, 9), 3);   // 剛好整除不會多進一位
+  assert.strictEqual(FW.collapseThreshold({ collapseAt: 3 }, 1), 3);         // 固定數量
+});
+test('比例門檻：剩下的物種少了，死 1 種就倒', () => {
+  // 剩 {p, a, b}：抽 b 之後剩 2 種，門檻 1；抽 p → a 餓死 1 種 → 倒
+  const W = mini([{ id: 'p', eats: [] }, { id: 'a', eats: ['p'] }, { id: 'b', eats: ['p'] }]);
+  const r = FW.cascade(W, ['p', 'a'], 'p');
+  assert.strictEqual(r.threshold, 1); assert.strictEqual(r.total, 1); assert.ok(r.collapsed);
+  assert.ok(!FW.cascade(W, null, 'a').collapsed);
+});
+test('cascade 回傳 threshold', () => {
+  assert.strictEqual(FW.cascade(web, null, 'egret').threshold, 3);
+  assert.strictEqual(FW.cascade(web, null, 'egret', { collapseAt: 5 }).threshold, 5);
+});
+test('collapseShare 參數檢查', () => {
+  assert.throws(() => FW.rulesOf({ collapseShare: 0 }), /collapseShare/);
+  assert.throws(() => FW.rulesOf({ collapseShare: 1.2 }), /collapseShare/);
+  assert.deepStrictEqual([FW.rulesOf({}).collapseShare, FW.rulesOf({}).collapseAt], [0.25, null]);
+  assert.deepStrictEqual([FW.rulesOf({ collapseAt: 4 }).collapseShare, FW.rulesOf({ collapseAt: 4 }).collapseAt], [null, 4]);
+});
+test('固定門檻：連帶死亡 ≥ collapseAt 才倒，抽掉的那一種不算', () => {
   const W = mini([{ id: 'p', eats: [] }, { id: 'a', eats: ['p'] }, { id: 'b', eats: ['p'] }, { id: 'c', eats: ['p'] }]);
   assert.ok(FW.cascade(W, null, 'p', { collapseAt: 3 }).collapsed);
   assert.ok(!FW.cascade(W, null, 'p', { collapseAt: 4 }).collapsed);

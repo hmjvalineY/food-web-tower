@@ -57,17 +57,21 @@ function runConfig(rules) {
 }
 
 const configs = [];
-for (const topDown of [true, false]) for (const collapseAt of [2, 3, 4, 5]) configs.push({ collapseAt, starveBelow: 0.5, topDown });
-for (const starveBelow of [0, 1 / 3, 2 / 3, 1]) configs.push({ collapseAt: 3, starveBelow, topDown: true });
+for (const collapseShare of [0.2, 0.25, 1 / 3, 0.5]) configs.push({ collapseShare, starveBelow: 0.5, topDown: true });
+for (const collapseAt of [2, 3, 4]) configs.push({ collapseAt, starveBelow: 0.5, topDown: true });
+configs.push({ collapseShare: 0.25, starveBelow: 0.5, topDown: false });
+for (const starveBelow of [0, 1 / 3, 2 / 3, 1]) configs.push({ collapseShare: 0.25, starveBelow, topDown: true });
 
 const t0 = Date.now();
 const rows = configs.map(runConfig);
-const isDefault = r => r.collapseAt === 3 && r.starveBelow === 0.5 && r.topDown;
+const isDefault = r => r.collapseShare === 0.25 && r.starveBelow === 0.5 && r.topDown;
+const SHARE = { 0.2: '剩下的 1/5', 0.25: '剩下的 1/4', [1 / 3]: '剩下的 1/3', 0.5: '剩下的 1/2' };
+const thrText = r => r.collapseShare != null ? SHARE[r.collapseShare] : `固定 ${r.collapseAt} 種`;
 
 // 三人（預設設定）
 let three = { firstLoss: [0, 0, 0], draws: 0, steps: 0 };
 for (let g = 1; g <= N / 2; g++) {
-  const { s } = play(['easy', 'easy', 'easy'], { collapseAt: 3 }, g);
+  const { s } = play(['easy', 'easy', 'easy'], {}, g);
   three.steps += s.history.length;
   if (s.result.type === 'draw') three.draws++; else three.firstLoss[s.result.loser]++;
 }
@@ -81,7 +85,7 @@ L.push('| 倒塌門檻 | 餓死線 | 由上而下 | 完美對局 | 開局安全�
 L.push('|---|---|---|---|---|---|---|---|---|---|---|');
 for (const r of rows) {
   const e = r.easy, k = e.keystone.map(([id, c]) => `${web.name(id)} ${pct(c, N - e.draws)}`).join('、');
-  L.push(`| ${r.rules.collapseAt}${isDefault(r.rules) ? ' ⭐' : ''} | ${FRAC[r.rules.starveBelow]} | ${r.rules.topDown ? '開' : '關'} | ${VAL[r.value]} | ${r.openSafe}/12 | ${e.avg.toFixed(1)}（${e.min}／${e.med}／${e.max}） | ${e.avgSafe.toFixed(1)} | ${pct(e.firstLoss, N)} | ${pct(e.draws, N)} | ${r.hard.hardLoss}／${r.hard.easyLoss} | ${k} |`);
+  L.push(`| ${thrText(r.rules)}${isDefault(r.rules) ? ' ⭐' : ''} | ${FRAC[r.rules.starveBelow]} | ${r.rules.topDown ? '開' : '關'} | ${VAL[r.value]} | ${r.openSafe}/12 | ${e.avg.toFixed(1)}（${e.min}／${e.med}／${e.max}） | ${e.avgSafe.toFixed(1)} | ${pct(e.firstLoss, N)} | ${pct(e.draws, N)} | ${r.hard.hardLoss}／${r.hard.easyLoss} | ${k} |`);
 }
 L.push('', '⭐ 目前預設值。', '');
 L.push('## 三人（預設設定，簡單電腦）', '');
