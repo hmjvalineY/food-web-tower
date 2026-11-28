@@ -18,6 +18,7 @@
 │  ├─ app-core.js            單機流程與畫面狀態（送出動作、選取、確認）
 │  ├─ app-render.js          畫面：頂列、塔、食性連線（SVG）、說明區、紀錄
 │  ├─ fx.js                  連鎖動畫：抽出、一波一波死亡、失控爆量、塔倒垮下（可略過）
+│  ├─ app-dialogs.js         關鍵物種卡、生態實驗室（移除實驗、本局回放、討論題）
 │  ├─ app-main.js            首頁按鈕與事件綁定（最後載入）
 │  ├─ web.config             IIS 設定
 │  └─ lib/fonts/             粉圓字型（SIL OFL）

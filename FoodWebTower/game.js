@@ -82,7 +82,7 @@
     const r = FW.cascade(web, s.alive, action.species, s.rules);   // 物種不存在或已死會丟出錯誤
     const move = {
       turn: s.turn, player: pid, removed: r.removed,
-      waves: r.waves, dead: r.dead, total: r.total, collapsed: r.collapsed,
+      waves: r.waves, dead: r.dead, total: r.total, threshold: r.threshold, collapsed: r.collapsed,
     };
     s.history.push(move);
     s.alive = r.alive;

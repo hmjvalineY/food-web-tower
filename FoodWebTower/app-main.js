@@ -18,8 +18,10 @@
   });
   $('banner').addEventListener('click', e => {
     const a = e.target.closest('[data-act]'); if (!a) return;
-    if (a.dataset.act === 'again') localStart(S.state.players.map(p => p.name), { rules: S.state.rules });
+    if (a.dataset.act === 'again') localStart(S.state.players.map(p => ({ name: p.name, bot: p.bot })), { rules: S.state.rules });
     else if (a.dataset.act === 'home') goHome();
+    else if (a.dataset.act === 'keystone') Dialogs.keystone();
+    else if (a.dataset.act === 'lab') Dialogs.lab('exp');
   });
 
   // 視窗大小改變時重畫連線

@@ -31,7 +31,9 @@ function currentData() { return window.FW_DATA['pond-taoyuan']; }
 
 function localStart(names, opts) {
   opts = opts || {};
-  if (window.Fx) Fx.skip();
+  // Fx、Dialogs 是 const 全域變數（不在 window 上），用 typeof 判斷
+  if (typeof Fx !== 'undefined') Fx.skip();
+  if (typeof Dialogs !== 'undefined') Dialogs.close();
   S.mode = 'local';
   S.state = Game.createGame(names, { data: currentData(), rules: opts.rules, seed: opts.seed, first: opts.first });
   S.selected = null; S.confirm = null;
@@ -60,6 +62,7 @@ async function send(action) {
   if (S.state !== prev) return;   // 動畫期間回首頁或重新開局了
   S.state = next;
   Render.all();
+  if (next.phase === 'gameover') Dialogs.keystone();   // 塔倒（或平手）→ 關鍵物種卡
 }
 
 function select(id) {
@@ -76,6 +79,6 @@ function pressRemove(id) {
   else { S.confirm = id; Render.detail(); }
 }
 
-function goHome() { Fx.skip(); S.state = null; S.mode = null; show('home'); }
+function goHome() { Fx.skip(); Dialogs.close(); S.state = null; S.mode = null; show('home'); }
 
 window.__app = { S, localStart, send, select, pressRemove };

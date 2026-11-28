@@ -30,6 +30,7 @@ test('完整一局：小明抽翠鳥沒事，小華抽小白鷺塔倒、小華�
   assert.strictEqual(s.phase, 'gameover'); assert.strictEqual(G.actor(s), null);
   assert.deepStrictEqual(s.result, { type: 'collapse', loser: 1, winners: [0], keystone: 'egret', turn: 2 });
   assert.strictEqual(s.history[1].total, 10);
+  assert.strictEqual(s.history[0].threshold, 3, '每一步記下門檻');
   assert.deepStrictEqual(G.listActions(s, 0), []);
 });
 test('沒倒時：爆量狀態會記在 booming', () => {

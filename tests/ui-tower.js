@@ -73,6 +73,9 @@ const frame = pg => pg.evaluate(() => new Promise(r => requestAnimationFrame(() 
       const ban = await pg.$eval('#banner', e => e.classList.contains('hidden') ? '' : e.textContent);
       assert.ok(ban.includes('塔倒了') && ban.includes('關鍵物種'), '應出現塔倒橫幅：' + ban);
       assert.strictEqual(await pg.$$eval('.sp.gone', l => l.length), 12);
+      // 塔倒後會跳出關鍵物種卡（ui-dialogs.js 詳測），先關掉看盤面
+      assert.ok(!(await pg.$eval('#modal', e => e.classList.contains('hidden'))), '塔倒應跳出關鍵物種卡');
+      await pg.click('#modal .modal-x'); await frame(pg);
       await pg.click('.sp[data-id="tilapia"]'); await frame(pg);
       assert.ok((await pg.$eval('#detail', e => e.textContent)).includes('食物 5 種只剩 2 種'), '死因說明');
       await pg.screenshot({ path: path.join(OUT, `${name}-3-collapse.png`), fullPage: true });

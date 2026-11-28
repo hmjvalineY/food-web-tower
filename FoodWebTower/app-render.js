@@ -29,7 +29,9 @@ const Render = (() => {
   function banner() {
     const s = S.state, b = $('banner'), web = Game.webOf(s);
     if (s.phase !== 'gameover') { if (!b.textContent || b.dataset.over) { b.className = 'banner hidden'; b.textContent = ''; delete b.dataset.over; } return; }
-    const r = s.result, again = `<div class="actions" style="justify-content:center;margin-top:8px"><button class="btn primary" data-act="again">再玩一次</button><button class="btn" data-act="home">回首頁</button></div>`;
+    const r = s.result, again = `<div class="actions" style="justify-content:center;margin-top:8px">` +
+      (r.type === 'collapse' ? `<button class="btn" data-act="keystone">🔑 關鍵物種卡</button>` : '') +
+      `<button class="btn" data-act="lab">🔬 生態實驗室</button><button class="btn primary" data-act="again">再玩一次</button><button class="btn" data-act="home">回首頁</button></div>`;
     b.dataset.over = '1';
     if (r.type === 'collapse') {
       const m = s.history[s.history.length - 1];
@@ -73,7 +75,7 @@ const Render = (() => {
   // 食性連線：箭頭從食物（下方）指向吃牠的物種（上方）
   function links() {
     const s = S.state; if (!s) return;
-    if (window.Fx && Fx.isRunning()) return;   // 動畫中不重畫，保留淡出中的連線
+    if (typeof Fx !== 'undefined' && Fx.isRunning()) return;   // 動畫中不重畫，保留淡出中的連線
     const web = Game.webOf(s), alive = new Set(s.alive), sel = S.selected;
     const tw = $('tower'), svg = $('links');
     const box = tw.getBoundingClientRect();
