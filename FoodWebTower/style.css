@@ -1,0 +1,32 @@
+/* 食物網疊疊樂 — 樣式 */
+:root {
+  --bg: #e8f1ee;
+  --ink: #1f3b3a;
+  --muted: #5d7775;
+  --card: #ffffff;
+  --accent: #2f6f7d;
+  --shadow: 0 2px 0 rgba(0, 0, 0, .08), 0 8px 24px rgba(31, 59, 58, .12);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Huninn', 'Microsoft JhengHei', 'PingFang TC', sans-serif;
+  line-height: 1.6;
+}
+.hidden { display: none !important; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 24px 16px; }
+
+/* 首頁 */
+.home { text-align: center; }
+.home .logo { font-size: 56px; letter-spacing: 8px; }
+.home h1 { margin: 8px 0 4px; font-size: 36px; color: var(--accent); }
+.home .sub { color: var(--muted); margin-bottom: 20px; }
+.card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 16px 20px;
+  box-shadow: var(--shadow);
+}
+.muted { color: var(--muted); font-size: 14px; }

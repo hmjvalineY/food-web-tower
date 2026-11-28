@@ -1,0 +1,12 @@
+{
+  "name": "food-web-tower-tests",
+  "private": true,
+  "description": "食物網疊疊樂的自動測試（引擎、模擬、無頭瀏覽器畫面）",
+  "scripts": {
+    "test": "node run-all.js",
+    "quick": "node run-all.js --quick"
+  },
+  "dependencies": {
+    "puppeteer-core": "^24.43.1"
+  }
+}

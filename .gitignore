@@ -1,0 +1,17 @@
+# 只在本機的參考資料與截圖
+參考資料/
+截圖/
+*.pdf
+
+# Visual Studio
+.vs/
+bin/
+obj/
+PrecompiledWeb/
+*.pubxml.user
+*.suo
+*.user
+
+# 測試
+tests/node_modules/
+tests/out/
