@@ -112,7 +112,11 @@ const Dialogs = (() => {
 
   function replay(s) {
     if (!s.history.length) return '<p class="muted">還沒有人抽過物種。</p>';
-    return `<ol class="replay">${s.history.map(m => {
+    return `<div class="actions" style="margin-bottom:10px">
+        <button class="btn small" data-act="csv-moves">⬇️ 下載每一步（CSV）</button>
+        <button class="btn small" data-act="csv-species">⬇️ 下載物種表（CSV）</button>
+        <span class="muted">Excel 可以直接開，適合做數據分析或探究與實作。</span></div>
+      <ol class="replay">${s.history.map(m => {
       const t = Game.describeMove(s, m).replace(/^第 \d+ 步：/, '');
       return `<li class="${m.collapsed ? 'fell' : ''}"><b>第 ${m.turn} 步</b>（門檻 ${m.threshold} 種）<div>${esc(t).replace(/\n/g, '<br>')}</div></li>`;
     }).join('')}</ol>`;
@@ -143,6 +147,8 @@ const Dialogs = (() => {
     else if (act === 'lab') lab('exp');
     else if (act === 'keystone') keystone();
     else if (act === 'again') { close(); playAgain(); }
+    else if (act === 'csv-moves') Export.downloadMoves(S.state);
+    else if (act === 'csv-species') Export.downloadSpecies(S.state);
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) close(); });
 

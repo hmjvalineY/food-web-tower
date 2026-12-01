@@ -2,7 +2,7 @@
 const { spawnSync } = require('child_process');
 const path = require('path');
 const quick = process.argv.includes('--quick');
-const list = ['data.test.js', 'web.test.js', 'game.test.js', 'bot.test.js'].concat(quick ? [] : ['home-shot.js', 'ui-tower.js', 'ui-anim.js', 'ui-dialogs.js', 'ui-home.js', 'net.test.js']);
+const list = ['data.test.js', 'web.test.js', 'game.test.js', 'bot.test.js'].concat(quick ? [] : ['home-shot.js', 'ui-tower.js', 'ui-anim.js', 'ui-dialogs.js', 'ui-home.js', 'ui-export.js', 'net.test.js']);
 let bad = 0;
 for (const f of list) {
   const t0 = Date.now();
