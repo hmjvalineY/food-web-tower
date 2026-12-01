@@ -59,6 +59,7 @@
     $('webBlurb').textContent = d.blurb || '';
   }
   window.addEventListener('fwt-webs', fillWebs);   // 編輯器存檔後更新選單
+  $('btnEditor').addEventListener('click', () => Editor.open());
   function loadSettings() {
     const s = Object.assign({}, SET_DEFAULT, store.get('fwt-settings') || {});
     fillWebs();

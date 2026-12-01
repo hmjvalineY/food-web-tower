@@ -96,7 +96,8 @@ const log = (...a) => console.log('  ·', ...a);
 
     // ── 不是你的回合：沒有抽掉按鈕；硬送動作會被房主拒絕 ──
     let s0 = await st(host);
-    const other = byPid[(s0.cur + 1) % 3];
+    // 挑一位「不是現在輪到」的加入者（房主沒有連到自己的連線，不能用 Net.sendAction 測）
+    const other = ['小明', '小華'].find(n => byPid[s0.cur] !== n);
     await pages[other].click('.sp[data-id="snail"]');
     assert.strictEqual(await pages[other].$('#detail [data-act="remove"]'), null, '不是自己的回合不能抽');
     await pages[other].evaluate(() => Net.sendAction({ type: 'remove', species: 'snail' }));

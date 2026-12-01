@@ -39,7 +39,7 @@ const S = {
 };
 
 function show(id) {
-  for (const sec of ['home', 'lobby', 'game']) $(sec).classList.toggle('hidden', sec !== id);
+  for (const sec of ['home', 'lobby', 'game', 'editor']) $(sec).classList.toggle('hidden', sec !== id);
   window.scrollTo(0, 0);
 }
 

@@ -235,6 +235,36 @@ body.proj .detail .prompt, body.proj .narr { font-size: 20px; }
 body.proj .narr .wave { font-size: 18px; }
 body.proj .tb-status b { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; padding: 0 4px; }
 
+/* ───── 自訂食物網編輯器（editor.js） ───── */
+.editor { max-width: 960px; }
+.ed-top { display: flex; align-items: center; gap: 10px; }
+.ed-top h1 { margin: 0; font-size: 24px; color: var(--accent); }
+.editor .card { margin-top: 12px; }
+.editor input, .editor select, .editor textarea {
+  font: inherit; padding: 6px 10px; border-radius: 10px; border: 2px solid #cfdcd9; background: #fff; min-width: 0;
+}
+.editor .ed-icon { width: 4.5em; text-align: center; }
+.editor .ed-wide { flex: 1; min-width: 12em; }
+.ed-grid { display: grid; grid-template-columns: 15em 1fr; gap: 12px; }
+.ed-list h3, .ed-form h3, .ed-preview h3 { margin: 0 0 8px; font-size: 16px; color: var(--accent); }
+.ed-sp {
+  display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; border: 0; background: none;
+  padding: 6px 8px; border-radius: 10px; cursor: pointer; font-size: 15px;
+}
+.ed-sp small { margin-left: auto; color: var(--muted); font-size: 12px; }
+.ed-sp:hover { background: #eef3f1; }
+.ed-sp.on { background: #dfeee9; font-weight: bold; }
+.ed-eats { align-items: flex-start; }
+.chip.eat.on { background: #dff3e6; font-weight: bold; }
+.chip.eat:not(.on) { border-color: #cfdcd9; color: var(--muted); }
+.ed-err { color: #a3301c; margin: 4px 0; }
+.ed-warn { color: #8a5a00; margin: 4px 0; }
+.ed-ok { color: #2e7d4a; }
+.ed-tower div { margin: 2px 0; }
+.ed-table { display: grid; grid-template-columns: repeat(auto-fill, minmax(13em, 1fr)); gap: 2px 12px; font-size: 14px; }
+.ed-sim { margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: #eef4fb; }
+.lobby-card #btnEditor { display: none; }
+
 /* ───── 對話框（app-dialogs.js） ───── */
 .modal {
   position: fixed; inset: 0; z-index: 50; background: rgba(20, 40, 38, .45);
@@ -350,6 +380,7 @@ body.proj .tb-status b { outline: 3px solid var(--accent); outline-offset: 2px; 
   .pl-row input { min-width: 5em; }
   .pl-row input, .pl-row select { padding: 7px 6px; }
   .room-code { font-size: 44px; }
+  .ed-grid { grid-template-columns: 1fr; }
   .topbar { gap: 6px; }
   body.proj .sp { flex-basis: calc((100vw - 16px - 20px - 18px) / 4); min-height: 70px; }
   body.proj .sp .icon { font-size: 26px; }

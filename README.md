@@ -4,7 +4,7 @@
 
 - **怎麼玩、怎麼上課、怎麼改資料：[使用說明.md](使用說明.md)**（打開 `FoodWebTower/index.html` 就能玩）
 - 規格：[規格書.md](規格書.md)
-- 進度：[第一階段工作清單.md](第一階段工作清單.md)（完成）、[第二階段工作清單.md](第二階段工作清單.md)（連線對戰）
+- 進度：[第一階段工作清單.md](第一階段工作清單.md)（完成）、[第二階段工作清單.md](第二階段工作清單.md)（連線對戰）、[第三階段工作清單.md](第三階段工作清單.md)（擴充）
 - 物種資料審核：[資料審核/](資料審核/)
 
 ## 目錄
@@ -13,6 +13,7 @@
 ├─ FoodWebTower/          ← 網站本體（發佈的就是這個資料夾）
 │  ├─ index.html、style.css
 │  ├─ data/pond-taoyuan.js   桃園埤塘 12 種、24 條食性連線（已審核，附出處）
+│  ├─ data/reef-taoyuan.js   桃園藻礁 12 種、17 條食性連線（草案，待審）
 │  ├─ web.js                 連鎖滅絕引擎（瀏覽器與 Node 共用）
 │  ├─ game.js                遊戲流程：輪流、塔倒、勝負（狀態全是 JSON）
 │  ├─ bot.js                 電腦玩家（簡單／困難＝完整解出賽局）
@@ -23,6 +24,10 @@
 │  ├─ app-render.js          畫面：頂列、塔、食性連線（SVG）、說明區、紀錄
 │  ├─ fx.js                  連鎖動畫：抽出、一波一波死亡、失控爆量、塔倒垮下（可略過）
 │  ├─ app-dialogs.js         關鍵物種卡、生態實驗室（移除實驗、本局回放、討論題）
+│  ├─ export.js              對局紀錄匯出 CSV
+│  ├─ sfx.js                 音效（Web Audio 即時合成）
+│  ├─ editor.js              老師自訂食物網編輯器
+│  ├─ manifest.webmanifest、sw.js、icons/   可安裝成 App（PWA）與離線快取
 │  ├─ app-main.js            首頁（玩家、設定、繼續上一局）與事件綁定（最後載入）
 │  └─ web.config             IIS 設定
 ├─ tests/                 自動測試（全部無視窗），說明見 tests/README.md
