@@ -22,7 +22,8 @@
   function solverFor(s) {
     const web = Game.webOf(s);
     if (web.ids.length > 30) throw new Error('物種超過 30 種，無法完整求解');
-    const key = JSON.stringify([s.data.species.map(x => [x.id, x.eats]), s.rules]);
+    // 快取鍵要包含所有會影響連鎖計算的欄位（eats、renewable…），所以直接用整份物種資料
+    const key = JSON.stringify([s.data.species, s.rules]);
     let sv = solvers.get(key);
     if (!sv) { sv = makeSolver(web, s.rules); solvers.set(key, sv); if (solvers.size > 20) solvers.delete(solvers.keys().next().value); }
     return sv;

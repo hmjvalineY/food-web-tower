@@ -1,12 +1,13 @@
-// 平衡模擬（Node，不開視窗）：node tests/sim.js
+// 平衡模擬（Node，不開視窗）：node tests/sim.js [資料檔名稱，預設 pond-taoyuan]
 // 比較不同設定下：一局幾步、先手是否吃虧、完美對局結果、最常成為關鍵物種的物種
-// 報告寫到 tests/out/balance.md
+// 報告寫到 tests/out/sim/balance-<資料檔名稱>.md
 const ENV = require('./_env');
 const path = require('path'), fs = require('fs');
 const G = require(path.join(ENV.ROOT, 'game.js'));
 const Bot = require(path.join(ENV.ROOT, 'bot.js'));
 const FW = require(path.join(ENV.ROOT, 'web.js'));
-const POND = ENV.loadData('pond-taoyuan');
+const WEB_NAME = process.argv[2] || 'pond-taoyuan';
+const POND = ENV.loadData(WEB_NAME);
 const web = FW.buildWeb(POND);
 const N = +(process.env.SIM_GAMES || 2000);
 
@@ -95,7 +96,7 @@ L.push('| 物種 | 帶走幾種 |', '|---|---|');
 for (const r of FW.removalTable(web, null)) L.push(`| ${web.name(r.id)} | ${r.total}${r.collapsed ? '（倒）' : ''} |`);
 L.push('', `_模擬耗時 ${((Date.now() - t0) / 1000).toFixed(1)} 秒_`);
 
-const file = path.join(ENV.out('sim'), 'balance.md');
+const file = path.join(ENV.out('sim'), `balance-${WEB_NAME}.md`);
 fs.writeFileSync(file, L.join('\n') + '\n');
 const d = rows.find(r => isDefault(r.rules));
 console.log(`預設設定：平均 ${d.easy.avg.toFixed(1)} 步、先手輸 ${pct(d.easy.firstLoss, N)}、平手 ${pct(d.easy.draws, N)}、完美對局 ${VAL[d.value]}`);

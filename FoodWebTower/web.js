@@ -7,7 +7,8 @@
  *
  * 規則（規格書 4.3）：
  *   由下而上：消費者存活的食物數 ÷ 原本食物數 < starveBelow → 餓死；食物全斷一定餓死。
- *   由上而下：原本有天敵、現在天敵全部消失的物種會爆量，把它吃的「生產者」全部吃光。
+ *   由上而下：原本有天敵、現在天敵全部消失的物種會爆量，把它吃的「生產者」全部吃光
+ *             （資料標 renewable: true 的生產者由外界不斷補充，不會被吃光）。
  *   每一波都依這一波開始時的狀態同時判定，判定完才一起移除，所以結果與計算順序無關。
  *   塔倒：一步連帶死亡 ≥ 剩下物種的 1/4（至少 1 種），見 collapseThreshold。
  */
@@ -123,7 +124,7 @@
         if (left === 0 || left < rules.starveBelow * orig - EPS) {
           deaths.push({ id, cause: 'starve', left, orig, lost: web.eats[id].filter(f => !s.has(f)) });
         }
-      } else if (booming.length) {
+      } else if (booming.length && !web.byId[id].renewable) {   // renewable：外界不斷補充（例如潮水帶來的浮游植物），吃不完
         const by = booming.filter(b => web.eats[b].includes(id));
         if (by.length) deaths.push({ id, cause: 'overgrazed', by });
       }

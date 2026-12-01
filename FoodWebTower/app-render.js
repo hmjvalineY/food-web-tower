@@ -189,6 +189,7 @@ const Render = (() => {
       (g ? `<span class="badge dead">${goneShort(g)}</span>` : '') + `</h2>` +
       (sp.sci ? `<div class="sci">${esc(sp.sci)}</div>` : '') + `</div></div>`;
     if (sp.note) h += `<div class="note">${esc(sp.note)}</div>`;
+    if (sp.renewable) h += `<div class="note muted">🌊 由外界不斷補充：失控的物種也吃不完牠。</div>`;
     if (g && g.text) h += `<div class="note">💀 ${esc(g.text)}</div>`;
     h += `<div class="rel"><div class="k">🍽️ 牠吃</div><div class="chips">` +
       (eats.length ? eats.map(x => chip(web, x, 'eat', alive)).join('') : '<span class="chip none">行光合作用（生產者）</span>') +

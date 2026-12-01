@@ -83,6 +83,14 @@ const frame = pg => pg.evaluate(() => new Promise(r => requestAnimationFrame(() 
       // 再玩一次
       await pg.click('#banner [data-act="again"]'); await frame(pg);
       assert.strictEqual(await pg.$$eval('.sp.gone', l => l.length), 0, '再玩一次應重新開始');
+
+      // 藻礁：第二層有 5 種，方塊要縮小但不重疊、名稱不截斷
+      await pg.evaluate(() => __app.localStart(['小明', '小華'], { first: 0, data: FW_DATA['reef-taoyuan'] })); await frame(pg);
+      await checkLayout(pg, name + ' 藻礁');
+      assert.deepStrictEqual(await pg.$$eval('#rows .row', l => l.map(r => r.children.length)), [1, 2, 5, 4], name + '：藻礁塔形');
+      await pg.click('.sp[data-id="plankton"]'); await frame(pg);
+      assert.ok((await pg.$eval('#detail', e => e.textContent)).includes('由外界不斷補充'), '浮游植物標示吃不完');
+      await pg.screenshot({ path: path.join(OUT, `${name}-4-reef.png`), fullPage: true });
       console.log(name + '：通過');
       await pg.close();
     }

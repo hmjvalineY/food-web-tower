@@ -80,6 +80,13 @@ test('選擇的動作一定合法，可以 JSON 傳送', () => {
     s = G.applyAction(s, s.current, JSON.parse(JSON.stringify(a)));
   }
 });
+test('同一個程式裡換了 renewable 標記，電腦的判斷也要跟著換（快取不能沿用）', () => {
+  const sp = r => [{ id: 'p', eats: [], renewable: r }, { id: 'q', eats: [] }, { id: 'x', eats: ['p', 'q'] }, { id: 'y', eats: ['x'] }];
+  const mk = r => G.createGame(['甲', '乙'], { data: { id: 't', species: sp(r) }, first: 0, rules: { collapseAt: 2 } });
+  // 抽 y：renewable=false → p、q、x 都死（倒）；renewable=true → 只有 q 死（不倒）
+  assert.strictEqual(Bot.analyze(mk(false)).find(x => x.id === 'y').collapsed, true);
+  assert.strictEqual(Bot.analyze(mk(true)).find(x => x.id === 'y').collapsed, false);
+});
 test('遊戲結束後不能再要電腦出手', () => {
   const s = G.applyAction(newGame(), 0, R('phyto'));
   assert.throws(() => Bot.choose(s), /遊戲已經結束/);

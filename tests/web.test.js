@@ -138,6 +138,15 @@ test('爆量物種與牠吃光的生產者同一波死亡也照算', () => {
   assert.strictEqual(r.waves[1].deaths[0].cause, 'starve');
 });
 
+test('renewable 的生產者不會被失控的物種吃光，但其他生產者照樣會', () => {
+  const sp = r => [{ id: 'p', eats: [], renewable: r }, { id: 'q', eats: [] }, { id: 'x', eats: ['p', 'q'] }, { id: 'y', eats: ['x'] }];
+  // 抽 y → x 爆量
+  assert.deepStrictEqual(ids(FW.cascade(mini(sp(false)), null, 'y')), [['p', 'q'], ['x']]);
+  const r = FW.cascade(mini(sp(true)), null, 'y');
+  assert.deepStrictEqual(ids(r), [['q']]);   // x 還有 p 可吃（2 剩 1＝50%），撐得住
+  assert.ok(r.booming.includes('x'));
+});
+
 // ───────── 順序無關 ─────────
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
 function shuffle(a, r) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
