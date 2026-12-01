@@ -90,11 +90,13 @@ async function pump() {
       if (S.state !== prev) continue;          // 動畫期間回首頁或重新開局了
       S.state = next;
       Render.all();
+      chimeIfMyTurn(prev, next);
       if (next.phase === 'gameover') Dialogs.keystone();   // 塔倒（或平手）→ 關鍵物種卡
     } else {
       if (!sameGame || next.history.length !== prev.history.length) { S.selected = null; S.confirm = null; Dialogs.close(); }
       S.state = next;
       Render.all();
+      if (sameGame) chimeIfMyTurn(prev, next);
       if (!sameGame && next && next.phase === 'gameover') Dialogs.keystone();
     }
   }
@@ -102,6 +104,8 @@ async function pump() {
   runBots();
 }
 const idle = () => !S.busy && !S.queue.length;
+// 剛輪到這台裝置的人時響一聲（連線時、或對電腦時電腦剛下完）
+function chimeIfMyTurn(prev, next) { if (prev && next && isMyTurn(next) && !isMyTurn(prev)) Sfx.play('turn'); }
 // 等畫面播完（測試與「送出後再做事」用）
 const idleWaiters = [];
 function whenIdle() { return idle() ? Promise.resolve() : new Promise(r => idleWaiters.push(r)); }

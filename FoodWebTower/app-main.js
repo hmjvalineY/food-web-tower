@@ -170,6 +170,11 @@
   });
   // 投影模式
   $('btnProj').addEventListener('click', () => { document.body.classList.toggle('proj'); Render.links(); });
+  // 音效：頂列按鈕與設定的勾選框同步
+  function showSfx() { $('btnSfx').textContent = Sfx.isOn() ? '🔊' : '🔇'; $('setSfx').checked = Sfx.isOn(); }
+  $('btnSfx').addEventListener('click', () => { Sfx.setOn(!Sfx.isOn()); showSfx(); toast(Sfx.isOn() ? '音效：開' : '音效：關', 1200); });
+  $('setSfx').addEventListener('change', () => { Sfx.setOn($('setSfx').checked); showSfx(); });
+  showSfx();
   // 老師選單
   $('btnHostMenu').addEventListener('click', e => { e.stopPropagation(); $('hostMenu').classList.toggle('hidden'); });
   document.addEventListener('click', e => { if (!e.target.closest('.menu-wrap')) $('hostMenu').classList.add('hidden'); });
@@ -185,6 +190,21 @@
   // 視窗大小改變時重畫連線
   if (window.ResizeObserver) new ResizeObserver(() => Render.links()).observe($('tower'));
   else window.addEventListener('resize', () => Render.links());
+
+  // ───── 安裝成 App（PWA）：只在網址上執行時啟用（直接開本機檔案時瀏覽器不允許） ─────
+  if (location.protocol.startsWith('http')) {
+    const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.appendChild(l);
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => console.warn('離線快取註冊失敗', e));
+  }
+  let installPrompt = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; $('btnInstall').classList.remove('hidden'); });
+  $('btnInstall').addEventListener('click', async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    try { await installPrompt.userChoice; } catch (e) { /* 使用者取消 */ }
+    installPrompt = null; $('btnInstall').classList.add('hidden');
+  });
+  window.addEventListener('appinstalled', () => toast('已安裝！可以從主畫面或開始選單開啟', 3000));
 
   // ───── 啟動 ─────
   drawPlayers();

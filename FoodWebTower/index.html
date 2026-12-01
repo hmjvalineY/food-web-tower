@@ -6,6 +6,7 @@
 <title>食物網疊疊樂</title>
 <link rel="stylesheet" href="lib/fonts/huninn.css">
 <meta name="theme-color" content="#2f6f7d">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%90%B8%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -92,6 +93,7 @@
           <option value="on">開</option>
           <option value="off">關（直接顯示結果）</option>
         </select></label>
+      <label class="set-row check"><input type="checkbox" id="setSfx" checked><span>🔊 音效（抽出、連鎖、塔倒、輪到你）</span></label>
       <button id="btnResetSettings" class="btn small ghost">恢復預設值</button>
     </details>
     </div>
@@ -101,6 +103,7 @@
       <button id="btnResume" class="btn hidden">↩ 繼續上一局</button>
     </div>
     <p class="muted">每座塔的食性連線都附出處，見「資料審核」資料夾。</p>
+    <button id="btnInstall" class="btn small hidden">📲 安裝成 App（離線也能單機玩）</button>
   </div>
 </section>
 
@@ -138,6 +141,7 @@
     <div class="tb-title">食物網疊疊樂 <span id="tbWeb" class="muted"></span></div>
     <div id="tbStatus" class="tb-status"></div>
     <span id="tbRoom" class="room-chip hidden"></span>
+    <button id="btnSfx" class="btn small ghost" title="音效開關">🔊</button>
     <button id="btnProj" class="btn small ghost" title="投影模式（字和塔放大）">📺</button>
     <span class="menu-wrap">
       <button id="btnHostMenu" class="btn small ghost hidden" title="老師控制">👑</button>
@@ -191,6 +195,7 @@
 <script src="bot.js"></script>
 <script src="app-core.js"></script>
 <script src="net.js"></script>
+<script src="sfx.js"></script>
 <script src="fx.js"></script>
 <script src="app-dialogs.js"></script>
 <script src="export.js"></script>

@@ -46,7 +46,7 @@ const Fx = (() => {
     const move = next.history[next.history.length - 1];
     if (running) skip();
     window.__animLog = [];
-    if (!enabled()) { log('skip-all'); return; }
+    if (!enabled()) { log('skip-all'); Sfx.play(move.collapsed ? 'collapse' : move.total ? 'wave' : 'safe'); return; }
     running = true; S.skipping = false;
     const web = Game.webOf(prev);
     const who = esc(prev.players[move.player].name), name = id => esc(web.name(id));
@@ -58,15 +58,18 @@ const Fx = (() => {
     const rb = block(move.removed);
     if (rb) { rb.classList.add('pulled'); fadeLinks(move.removed); }
     log('pull:' + move.removed);
+    Sfx.play('pull');
     let skipped = await wait(T.pull);
 
     // 2. 一波一波
     for (let i = 0; i < move.waves.length && !skipped; i++) {
       const w = move.waves[i];
       log('wave:' + (i + 1));
+      Sfx.play('wave', i);
       for (const b of w.booming) {
         const el = block(b);
         if (el && !el.classList.contains('booming')) {
+          if (!w.booming.indexOf(b)) Sfx.play('boom');
           el.classList.add('booming');
           const f = document.createElement('span'); f.className = 'boom emoji'; f.textContent = '🔥'; el.appendChild(f);
           bubble(el, '失控爆量', 'hot');
@@ -88,6 +91,7 @@ const Fx = (() => {
     // 3. 塔倒
     if (!skipped && move.collapsed) {
       log('collapse');
+      Sfx.play('collapse');
       lines.push({ cls: 'fall', html: `🧱 一步帶走 ${move.total} 種（門檻 ${move.threshold} 種）——<b>塔倒了！</b>` });
       narrate(lines);
       document.querySelectorAll('#rows .sp').forEach((el, i) => {
@@ -100,9 +104,11 @@ const Fx = (() => {
     } else if (!skipped && !move.total) {
       lines.push({ html: '沒有物種跟著死亡，塔還站著。' });
       narrate(lines);
+      Sfx.play('safe');
       skipped = await wait(500);
     }
     $('tower').classList.remove('animating', 'collapsing');
+    if (skipped && move.collapsed && !window.__animLog.includes('collapse')) Sfx.play('collapse');   // 略過動畫也要聽到塔倒
     running = false;
     log(skipped ? 'skipped' : 'done');
   }
