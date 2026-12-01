@@ -33,7 +33,7 @@ const Net = (() => {
     enterNet('host');
     N.code = genCode();
     S.myPid = 0;
-    S.lobby = { code: N.code, players: [{ name, token: tokenFor(N.code), connected: true, bot: null }], rules: opts.rules, hint: !!opts.hint };
+    S.lobby = { code: N.code, players: [{ name, token: tokenFor(N.code), connected: true, bot: null }], rules: opts.rules, hint: !!opts.hint, webId: opts.webId || null };
     S.game = null;
     session.set('fwt-net', { role: 'host' });
     renderLobbyOrGame();
@@ -134,8 +134,9 @@ const Net = (() => {
     }
   }
   function publicLobby() {
-    const L = S.lobby;
+    const L = S.lobby, w = Webs.get(L.webId);
     return { code: N.code, rules: L.rules, hint: L.hint, watchers: N.watchers.length,
+      web: { id: w.id, title: w.title, icon: w.icon || '🌿', count: w.species.length, custom: !!w.custom, draft: !!w.draft },
       players: L.players.map(p => ({ name: p.name, connected: !!p.connected, bot: p.bot || null })) };
   }
   function broadcast() {
@@ -166,15 +167,16 @@ const Net = (() => {
     N.conns = conns;
     save(); broadcast();
   }
-  function setRules(rules, hint) {
+  function setRules(rules, hint, webId) {
     if (S.mode !== 'host' || S.game) return;
     S.lobby.rules = rules; S.lobby.hint = !!hint;
+    if (webId) S.lobby.webId = webId;
     save(); broadcast();
   }
   function start() {
     if (S.mode !== 'host' || S.game) return;
     if (S.lobby.players.length < 2) { toast('至少要 2 位玩家（可以加電腦玩家）'); return; }
-    S.game = Game.createGame(S.lobby.players.map(p => ({ name: p.name, bot: p.bot })), { data: currentData(), rules: S.lobby.rules, hint: S.lobby.hint });
+    S.game = Game.createGame(S.lobby.players.map(p => ({ name: p.name, bot: p.bot })), { data: Webs.get(S.lobby.webId), rules: S.lobby.rules, hint: S.lobby.hint });
     save(); broadcast();
     show('game');
     resetDisplay(S.game);

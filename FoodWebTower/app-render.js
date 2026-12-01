@@ -261,7 +261,8 @@ const Render = (() => {
     $('lobbyWatchers').textContent = L.watchers ? `📺 觀戰中：${L.watchers} 台` : '';
     const host = S.mode === 'host';
     $('hostCtl').classList.toggle('hidden', !host);
-    $('lobbyRules').innerHTML = host ? '' : `<span class="muted">本局規則：</span>${esc(RULE_TEXT(L.rules))}${L.hint ? '；提示模式開' : ''}`;
+    const webLine = L.web ? `<div><span class="muted">生態系：</span>${esc(L.web.icon)} <b>${esc(L.web.title)}</b>（${L.web.count} 種）${L.web.custom ? ' · 老師自訂' : ''}${L.web.draft ? ' · 草案' : ''}</div>` : '';
+    $('lobbyRules').innerHTML = host ? '' : `${webLine}<span class="muted">本局規則：</span>${esc(RULE_TEXT(L.rules))}${L.hint ? '；提示模式開' : ''}`;
     $('guestWait').classList.toggle('hidden', host);
     $('guestWait').textContent = S.watch ? '📺 觀戰中，等待房主開始遊戲……（開始後會自動切到全場畫面）' : '等待房主開始遊戲……';
     if (host) {

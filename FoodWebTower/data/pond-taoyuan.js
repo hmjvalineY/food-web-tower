@@ -9,6 +9,9 @@
   root.FW_DATA['pond-taoyuan'] = {
     id: 'pond-taoyuan',
     title: '桃園埤塘',
+    order: 1,
+    icon: '🐸',
+    blurb: '淡水池塘：藻類、水草、浮游動物、魚、水鳥，還有三種外來種。',
     draft: false,   // 2026-11-28 老師審核通過
     species: [
       { id: 'phyto', name: '浮游藻類', icon: '🟢', sci: '綠藻、矽藻等', alien: false, eats: [],

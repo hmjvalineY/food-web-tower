@@ -50,7 +50,17 @@ function toast(msg, ms) {
 }
 function netbar(msg) { const n = $('netbar'); if (msg) { n.textContent = msg; n.classList.remove('hidden'); } else n.classList.add('hidden'); }
 
-function currentData() { return window.FW_DATA['pond-taoyuan']; }
+// ───── 生態系（食物網資料）登記 ─────
+// 內建：data/*.js 登記在 FW_DATA；自訂：老師用編輯器做的，存在 localStorage 'fwt-custom'
+const Webs = {
+  builtins() { return Object.values(window.FW_DATA || {}).sort((a, b) => (a.order || 99) - (b.order || 99)); },
+  custom() { const c = store.get('fwt-custom'); return Array.isArray(c) ? c.filter(d => d && d.id && Array.isArray(d.species)) : []; },
+  list() { return Webs.builtins().concat(Webs.custom()); },
+  get(id) { return Webs.list().find(d => d.id === id) || Webs.builtins()[0]; },
+  label(d) { return `${d.icon || '🌿'} ${d.title}（${d.species.length} 種）${d.custom ? ' · 自訂' : ''}${d.draft ? ' · 草案' : ''}`; },
+};
+S.webId = null;   // 首頁選的生態系（app-main.js 從設定讀進來）
+function currentData() { return Webs.get(S.webId); }
 
 // ───── 顯示佇列 ─────
 // 直接換成某個狀態（新開局、加入房間、回首頁），清掉佇列與動畫
@@ -128,10 +138,10 @@ function enterLocal(state) {
   resetDisplay(state);
   runBots();
 }
-// players：名字陣列或 { name, bot } 陣列；opts：{ rules, hint, seed, first }
+// players：名字陣列或 { name, bot } 陣列；opts：{ data, rules, hint, seed, first }（沒給 data 就用首頁選的生態系）
 function localStart(players, opts) {
   opts = opts || {};
-  enterLocal(Game.createGame(players, { data: currentData(), rules: opts.rules, seed: opts.seed, first: opts.first, hint: opts.hint }));
+  enterLocal(Game.createGame(players, { data: opts.data || currentData(), rules: opts.rules, seed: opts.seed, first: opts.first, hint: opts.hint }));
 }
 function resumeGame(state) {
   try { Game.webOf(state); } catch (e) { console.warn('存檔無法讀取', e); session.del('fwt-live'); return; }
@@ -209,7 +219,7 @@ function pressRemove(id) {
 function playAgain() {
   if (S.mode === 'host') { Net.backToLobby(); return; }
   if (S.mode !== 'local' || !S.state) return;
-  localStart(S.state.players.map(p => ({ name: p.name, bot: p.bot })), { rules: S.state.rules, hint: S.state.hint });
+  localStart(S.state.players.map(p => ({ name: p.name, bot: p.bot })), { data: S.state.data, rules: S.state.rules, hint: S.state.hint });
 }
 
 function goHome() {
@@ -224,4 +234,4 @@ function goHome() {
   window.dispatchEvent(new Event('fwt-home'));
 }
 
-window.__app = { S, localStart, resumeGame, send, select, pressRemove, goHome, teacherCmd, playAgain, isMyTurn, whenIdle, store, session };
+window.__app = { S, Webs, localStart, resumeGame, send, select, pressRemove, goHome, teacherCmd, playAgain, isMyTurn, whenIdle, store, session };

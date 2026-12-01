@@ -45,9 +45,25 @@
   });
 
   // ───── 設定（首頁與房主的大廳共用同一塊） ─────
-  const SET_DEFAULT = { collapse: 's0.25', starve: '0.5', topDown: true, hint: false, fx: 'auto' };
+  const SET_DEFAULT = { web: 'pond-taoyuan', collapse: 's0.25', starve: '0.5', topDown: true, hint: false, fx: 'auto' };
+  // 生態系選單（內建＋自訂）
+  function fillWebs() {
+    const cur = $('setWeb').value || S.webId;
+    $('setWeb').innerHTML = Webs.list().map(d => `<option value="${esc(d.id)}">${esc(Webs.label(d))}</option>`).join('');
+    $('setWeb').value = cur && Webs.list().some(d => d.id === cur) ? cur : Webs.builtins()[0].id;
+    showWeb();
+  }
+  function showWeb() {
+    S.webId = $('setWeb').value;
+    const d = Webs.get(S.webId);
+    $('webBlurb').textContent = d.blurb || '';
+  }
+  window.addEventListener('fwt-webs', fillWebs);   // 編輯器存檔後更新選單
   function loadSettings() {
     const s = Object.assign({}, SET_DEFAULT, store.get('fwt-settings') || {});
+    fillWebs();
+    $('setWeb').value = Webs.list().some(d => d.id === s.web) ? s.web : SET_DEFAULT.web;
+    showWeb();
     $('setCollapse').value = s.collapse; $('setStarve').value = s.starve;
     $('setTopDown').checked = !!s.topDown; $('setHint').checked = !!s.hint; $('setFx').value = s.fx;
     if (!$('setCollapse').value) $('setCollapse').value = SET_DEFAULT.collapse;   // 存的值已不在選單裡
@@ -55,9 +71,10 @@
     applyFx();
   }
   function readSettings() {
-    const s = { collapse: $('setCollapse').value, starve: $('setStarve').value, topDown: $('setTopDown').checked, hint: $('setHint').checked, fx: $('setFx').value };
+    const s = { web: $('setWeb').value, collapse: $('setCollapse').value, starve: $('setStarve').value, topDown: $('setTopDown').checked, hint: $('setHint').checked, fx: $('setFx').value };
     store.set('fwt-settings', s);
     applyFx();
+    showWeb();
     return s;
   }
   function applyFx() { const v = $('setFx').value; S.fx = v === 'on' ? true : v === 'off' ? false : null; }
@@ -66,19 +83,20 @@
     if (s.collapse[0] === 's') r.collapseShare = +s.collapse.slice(1); else r.collapseAt = +s.collapse.slice(1);
     return r;
   }
-  $('settingsBox').addEventListener('change', () => {
+  $('settingsWrap').addEventListener('change', () => {
     const s = readSettings();
-    if (S.mode === 'host' && !S.game) Net.setRules(rulesFrom(s), s.hint);
+    if (S.mode === 'host' && !S.game) Net.setRules(rulesFrom(s), s.hint, s.web);
   });
   $('btnResetSettings').addEventListener('click', () => {
-    store.set('fwt-settings', SET_DEFAULT); loadSettings();
-    if (S.mode === 'host' && !S.game) { const s = readSettings(); Net.setRules(rulesFrom(s), s.hint); }
+    const web = $('setWeb').value;   // 恢復預設值不改生態系
+    store.set('fwt-settings', Object.assign({}, SET_DEFAULT, { web })); loadSettings();
+    if (S.mode === 'host' && !S.game) { const s = readSettings(); Net.setRules(rulesFrom(s), s.hint, s.web); }
   });
-  // 設定區跟著畫面移動：房主在大廳時搬到大廳裡，回首頁再搬回來
+  // 設定區（含生態系選單）跟著畫面移動：房主在大廳時搬到大廳裡，回首頁再搬回來
   function placeSettings() {
     const inLobby = S.mode === 'host' && !$('lobby').classList.contains('hidden');
     const slot = inLobby ? $('lobbySettingsSlot') : $('homeSettingsSlot');
-    if ($('settingsBox').parentNode !== slot) slot.appendChild($('settingsBox'));
+    if ($('settingsWrap').parentNode !== slot) slot.appendChild($('settingsWrap'));
     if (inLobby) $('settingsBox').open = true;
   }
   new MutationObserver(placeSettings).observe($('lobby'), { attributes: true, attributeFilter: ['class'] });
@@ -97,7 +115,7 @@
   $('btnCreate').addEventListener('click', () => {
     const name = netName(); if (!name) { toast('請先輸入你的名字'); $('netName').focus(); return; }
     const s = readSettings();
-    Net.hostCreate(name, { rules: rulesFrom(s), hint: s.hint });
+    Net.hostCreate(name, { rules: rulesFrom(s), hint: s.hint, webId: s.web });
   });
   $('btnHostResume').addEventListener('click', () => Net.hostResume());
   const join = watch => {

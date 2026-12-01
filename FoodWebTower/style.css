@@ -64,6 +64,9 @@ button { font: inherit; color: inherit; }
 .pl-row input { flex: 1; }
 .pl-row select { flex: 0 0 auto; }
 .pl-row .pl-del { flex: 0 0 auto; }
+.web-pick { margin: 14px 0 0; border-top: 1px dashed #cfdcd9; padding-top: 6px; }
+.web-pick select { max-width: 100%; }
+.web-blurb { margin: -4px 0 4px; }
 .settings { margin: 14px 0 4px; border-top: 1px dashed #cfdcd9; padding-top: 10px; }
 .settings summary { cursor: pointer; font-size: 16px; }
 .set-row { display: flex; align-items: center; gap: 10px; margin: 10px 0; flex-wrap: wrap; }
