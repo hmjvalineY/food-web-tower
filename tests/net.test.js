@@ -15,7 +15,8 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' });
   fs.createReadStream(f).pipe(res);
 }).listen(PORT);
-const BASE = `http://localhost:${PORT}/`;
+// 預設測本機伺服器；BASE=https://hmjvaliney.github.io/food-web-tower/ 可以直接測線上網站
+const BASE = process.env.BASE || `http://localhost:${PORT}/`;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const T = 45000;
 const log = (...a) => console.log('  ·', ...a);
